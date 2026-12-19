@@ -42,13 +42,13 @@
     --pagina:#0d1628; --superficie:#16223a; --superficie-2:#1d2b47;
     --testo:#eef2f7; --testo-2:#a9b4c8; --bordo:#22304b; --griglia:#26344f; --asse:#3d4c69;
     --accento:#3ccf91; --accento-testo:#3ccf91; --accento-tenue:#173a33; --su-accento:#0d1a14;
-    --positivo:#5fe0a8; --negativo:#ff8a80; --positivo-tenue:#143327; --negativo-tenue:#3a1c1a;
+    --positivo:#5fe0a8; --negativo:#ff5c57; --positivo-tenue:#143327; --negativo-tenue:#3a1c1a;
     --avviso:#f5c451; --avviso-tenue:#3a2f12;
     --cella-input:#22283a;
     --hero:#3ccf91; --hero-testo:#0d1a14; --hero-tenue:#174a33; --anello:#2fb47c; --arco:#0d1628;
     --barra:#16223a; --barra-icone:#a9b4c8; --barra-attivo:#3ccf91;
     --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23; --s7:#9887ef; --s8:#eb6263; --s0:#7d848c;
-    --stato-ok:#0aac23; --stato-quasi:#fbb315; --stato-sforato:#eb6263;
+    --stato-ok:#0aac23; --stato-quasi:#fbb315; --stato-sforato:#f0443f;
     --ombra:none; --ombra-barra:0 6px 20px rgba(0,0,0,.45); --velo:rgba(0,0,0,.65);
   }
 }
@@ -57,13 +57,13 @@
   --pagina:#0d1628; --superficie:#16223a; --superficie-2:#1d2b47;
   --testo:#eef2f7; --testo-2:#a9b4c8; --bordo:#22304b; --griglia:#26344f; --asse:#3d4c69;
   --accento:#3ccf91; --accento-testo:#3ccf91; --accento-tenue:#173a33; --su-accento:#0d1a14;
-  --positivo:#5fe0a8; --negativo:#ff8a80; --positivo-tenue:#143327; --negativo-tenue:#3a1c1a;
+  --positivo:#5fe0a8; --negativo:#ff5c57; --positivo-tenue:#143327; --negativo-tenue:#3a1c1a;
   --avviso:#f5c451; --avviso-tenue:#3a2f12;
   --cella-input:#22283a;
   --hero:#3ccf91; --hero-testo:#0d1a14; --hero-tenue:#174a33; --anello:#2fb47c; --arco:#0d1628;
   --barra:#16223a; --barra-icone:#a9b4c8; --barra-attivo:#3ccf91;
   --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23; --s7:#9887ef; --s8:#eb6263; --s0:#7d848c;
-  --stato-ok:#0aac23; --stato-quasi:#fbb315; --stato-sforato:#eb6263;
+  --stato-ok:#0aac23; --stato-quasi:#fbb315; --stato-sforato:#f0443f;
   --ombra:none; --ombra-barra:0 6px 20px rgba(0,0,0,.45); --velo:rgba(0,0,0,.65);
 }
 /* titoli e cifre grandi in Space Grotesk */
@@ -123,6 +123,8 @@ nav.basso button.fab svg{width:26px;height:26px}
 .anello text{fill:var(--hero-testo)}
 .anello .tenue{fill:var(--hero-tenue)}
 .big{font-size:40px;font-weight:700;line-height:1.05;letter-spacing:-.02em;margin:4px 0;font-variant-numeric:tabular-nums}
+/* cifra "Ti restano" più grande, è il dato principale */
+.hero-alto .big{font-size:52px;white-space:nowrap}
 .ribbon{display:flex;height:14px;border-radius:7px;overflow:hidden;background:color-mix(in srgb,var(--hero-testo) 10%,transparent);margin:18px 0 10px;gap:2px}
 .ribbon span{min-width:0}
 /* emoji delle categorie dentro un riquadro tinta del colore della categoria */
@@ -133,6 +135,8 @@ nav.basso button.fab svg{width:26px;height:26px}
 /* legenda della barra: pallino del colore + emoji della categoria */
 .ico-leg{display:inline-flex;align-items:center;gap:5px;font-size:18px;line-height:1;padding:3px 8px 3px 6px;border-radius:999px;background:color-mix(in srgb,var(--superficie) 55%,transparent)}
 .ico-leg i{width:10px;height:10px;border-radius:3px}
+/* "+4" = altre 4 categorie raggruppate nella fetta grigia */
+.ico-leg .piu{font-size:14px;font-weight:700;color:var(--testo);font-family:var(--font-titoli)}
 .chip{display:inline-flex;align-items:center;gap:6px;background:color-mix(in srgb,var(--superficie) 70%,transparent);color:var(--testo);border-radius:999px;padding:4px 12px;font-size:13px}
 .chip i{width:10px;height:10px;border-radius:3px}
 .chip b{font-weight:600;font-variant-numeric:tabular-nums}
@@ -255,6 +259,7 @@ dialog::backdrop{background:var(--velo)}
   .wrap{padding:12px 12px 24px}
   .row{grid-template-columns:1fr 1fr}.row .bar{grid-column:1/-1;order:3}
   .big{font-size:30px}
+  .hero-alto .big{font-size:46px}
   .kpis{grid-template-columns:1fr 1fr;gap:10px}
   .kpi{padding:10px 12px}.kpi b{font-size:18px}
 }
@@ -351,7 +356,7 @@ dialog::backdrop{background:var(--velo)}
    vengono cifrati qui con la tua password e salvati come un unico file
    nella cartella privata dell'app sul tuo OneDrive.
    ===================================================================== */
-const VERSIONE = "1.3.0";            // tienila uguale a VERSIONE in sw.js
+const VERSIONE = "1.3.3";            // tienila uguale a VERSIONE in sw.js
 const CLIENT_ID_PREDEFINITO = "fef016c6-731e-4774-93e7-0da99f6c922f"; // "ID applicazione" Microsoft (non segreto); si può cambiare dalle Impostazioni
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -513,7 +518,7 @@ function home(){
   const cats=Object.entries(s.o).sort((a,b)=>b[1]-a[1]),MC=mappaColori();
   const proprie=cats.filter(([c])=>MC[c]),altre=cats.filter(([c])=>!MC[c]),vAltre=altre.reduce((a,x)=>a+x[1],0);
   const fette=proprie.map(([c,v])=>({t:`${em(c)} ${esc(c)}`,n:c,v,col:MC[c],e:em(c)}));
-  if(vAltre>0)fette.push({t:altre.length===1?`${em(altre[0][0])} ${esc(altre[0][0])}`:`Altre ${altre.length} categorie`,n:"Altre",v:vAltre,col:"var(--s0)",e:"➕",tip:altre.map(([c,v])=>`${c}: ${eur(v)}`).join(" · ")});
+  if(vAltre>0)fette.push({t:altre.length===1?`${em(altre[0][0])} ${esc(altre[0][0])}`:`Altre ${altre.length} categorie`,n:altre.length===1?altre[0][0]:`Altre ${altre.length} categorie`,v:vAltre,col:"var(--s0)",e:altre.length===1?em(altre[0][0]):`<b class="piu">+${altre.length}</b>`,tip:altre.map(([c,v])=>`${c}: ${eur(v)}`).join(" · ")});
   const rib=fette.map(f=>`<span title="${esc(f.tip||f.n+": "+eur(f.v))}" style="flex:${f.v};background:${f.col}"></span>`).join("");
   const leg=fette.map(f=>`<span class="ico-leg" title="${esc(f.tip||f.n+": "+eur(f.v))}"><i style="background:${f.col}"></i>${f.e}</span>`).join("");
   // anello: quota del budget già usata (verde, poi giallo oltre l'85%, rosso oltre il 100%)

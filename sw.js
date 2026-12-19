@@ -1,7 +1,7 @@
 /* Service worker dell'app Finanza: tiene una copia dell'app nel telefono
    così si apre anche senza internet. Non tocca mai i dati né le chiamate a Microsoft.
    IMPORTANTE: quando cambi un file dell'app, aumenta VERSIONE (e la stessa costante in index.html). */
-const VERSIONE = "1.3.0";
+const VERSIONE = "1.3.3";
 const CACHE = "finanza-" + VERSIONE;
 const FILE_APP = [
   "./",
