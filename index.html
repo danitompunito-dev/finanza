@@ -323,7 +323,7 @@ dialog::backdrop{background:var(--velo)}
    vengono cifrati qui con la tua password e salvati come un unico file
    nella cartella privata dell'app sul tuo OneDrive.
    ===================================================================== */
-const VERSIONE = "1.2.4";            // tienila uguale a VERSIONE in sw.js
+const VERSIONE = "1.2.5";            // tienila uguale a VERSIONE in sw.js
 const CLIENT_ID_PREDEFINITO = "fef016c6-731e-4774-93e7-0da99f6c922f"; // "ID applicazione" Microsoft (non segreto); si può cambiare dalle Impostazioni
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -638,7 +638,8 @@ function impostazioni(){
   <p class="ctl" style="margin-top:14px"><button type="button" class="pericolo" data-azione="cancellaTutto">Cancella tutti i dati</button></p>
   <h2>🎨 Aspetto</h2>
   <div class="seg" role="group" aria-label="Tema">${TEMI.map(t=>`<button type="button" data-tema="${t}" aria-pressed="${tema===t}">${NOMI_TEMA[t]}</button>`).join("")}</div>
-  <p class="note" style="margin-top:24px">Versione ${VERSIONE}. I dati sono salvati in questo dispositivo${MS&&MS.getActiveAccount()&&CHIAVE?" e, cifrati, nel tuo OneDrive":""}. Analisi personali, non consulenza finanziaria.</p>`;
+  <p class="ctl" style="margin-top:24px"><button type="button" data-azione="cercaAgg">🔄 Cerca aggiornamenti</button></p>
+  <p class="note">Versione ${VERSIONE}. I dati sono salvati in questo dispositivo${MS&&MS.getActiveAccount()&&CHIAVE?" e, cifrati, nel tuo OneDrive":""}. Analisi personali, non consulenza finanziaria.</p>`;
 }
 
 /* ---------------- disegno della pagina ---------------- */
@@ -1124,6 +1125,7 @@ document.addEventListener("click",async e=>{
     case"dimenticata":return cambiaPassword(true);
     case"cambiaPw":return cambiaPassword(false);
     case"sincronizza":return sincronizza();
+    case"cercaAgg":return controllaAggiornamenti(true);
     case"scollega":return scollega();
   }
 });
@@ -1184,14 +1186,32 @@ applicaTema();
 })();
 
 /* ---------------- service worker: uso offline e aggiornamenti ---------------- */
+let REG=null,aggiornando=false,avvisoMostrato=false,ultimoControllo=0;
+// mostra (una sola volta) l'avviso con il pulsante "Aggiorna" se una nuova versione è pronta
+function avvisaAggiornamento(){
+  if(!REG||!REG.waiting||!navigator.serviceWorker.controller||avvisoMostrato)return false;
+  avvisoMostrato=true;
+  toast("È disponibile una nuova versione",{testo:"Aggiorna",fn:()=>{aggiornando=true;REG.waiting.postMessage("aggiorna")}},0);
+  return true;
+}
+// chiede al server se c'è una versione nuova (all'apertura, quando l'app torna in primo piano, o dal pulsante)
+async function controllaAggiornamenti(manuale){
+  if(!REG){if(manuale)toast("Controllo non disponibile: apri l'app dal suo indirizzo internet");return}
+  ultimoControllo=Date.now();
+  try{await REG.update()}catch(e){if(manuale)toast("Non riesco a controllare: serve la connessione a internet");return}
+  if(avvisaAggiornamento()||!manuale)return;
+  if(REG.waiting){avvisoMostrato=false;avvisaAggiornamento()}
+  else if(REG.installing)toast("Sto scaricando la nuova versione: tra poco compare “Aggiorna”");
+  else toast(`L'app è aggiornata (versione ${VERSIONE})`);
+}
 if("serviceWorker" in navigator&&window.isSecureContext&&location.protocol!=="file:"){
-  let aggiornando=false;
-  navigator.serviceWorker.register("sw.js").then(reg=>{
-    const avvisa=()=>{if(reg.waiting&&navigator.serviceWorker.controller)toast("È disponibile una nuova versione",{testo:"Aggiorna",fn:()=>{aggiornando=true;reg.waiting.postMessage("aggiorna")}},0)};
-    avvisa();
-    reg.addEventListener("updatefound",()=>{const w=reg.installing;if(w)w.addEventListener("statechange",()=>{if(w.state==="installed")avvisa()})});
+  // updateViaCache "none": il controllo di sw.js va sempre al server, mai alla memoria del browser
+  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(reg=>{
+    REG=reg;avvisaAggiornamento();
+    reg.addEventListener("updatefound",()=>{const w=reg.installing;if(w)w.addEventListener("statechange",()=>{if(w.state==="installed")avvisaAggiornamento()})});
   }).catch(e=>console.warn("Service worker non registrato:",e));
   navigator.serviceWorker.addEventListener("controllerchange",()=>{if(aggiornando)location.reload()});
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&Date.now()-ultimoControllo>5*60000)controllaAggiornamenti(false)});
 }
 </script>
 </body>

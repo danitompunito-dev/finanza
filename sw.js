@@ -1,7 +1,7 @@
 /* Service worker dell'app Finanza: tiene una copia dell'app nel telefono
    così si apre anche senza internet. Non tocca mai i dati né le chiamate a Microsoft.
    IMPORTANTE: quando cambi un file dell'app, aumenta VERSIONE (e la stessa costante in index.html). */
-const VERSIONE = "1.2.4";
+const VERSIONE = "1.2.5";
 const CACHE = "finanza-" + VERSIONE;
 const FILE_APP = [
   "./",
@@ -14,8 +14,10 @@ const FILE_APP = [
   "icone/torta-maskable-512.png"
 ];
 
+// cache: "reload" = scarica sempre la copia appena pubblicata, mai quella che il browser tiene in memoria
+// (GitHub Pages la conserva per 10 minuti: senza questo una versione nuova poteva salvare la pagina vecchia)
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILE_APP)));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILE_APP.map(u => new Request(u, { cache: "reload" })))));
 });
 
 // alla prima installazione entra subito in funzione; le versioni successive aspettano il pulsante "Aggiorna"
