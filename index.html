@@ -7,7 +7,7 @@
 <meta name="theme-color" id="coloreBarra" content="#ffffff">
 <meta name="description" content="Spese, budget e risparmi: i dati restano sul tuo dispositivo.">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icone/icona-192.png">
+<link rel="icon" href="icone/torta-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=Noto+Color+Emoji&display=swap" rel="stylesheet">
@@ -323,7 +323,7 @@ dialog::backdrop{background:var(--velo)}
    vengono cifrati qui con la tua password e salvati come un unico file
    nella cartella privata dell'app sul tuo OneDrive.
    ===================================================================== */
-const VERSIONE = "1.2.2";            // tienila uguale a VERSIONE in sw.js
+const VERSIONE = "1.2.4";            // tienila uguale a VERSIONE in sw.js
 const CLIENT_ID_PREDEFINITO = "fef016c6-731e-4774-93e7-0da99f6c922f"; // "ID applicazione" Microsoft (non segreto); si può cambiare dalle Impostazioni
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -377,7 +377,7 @@ const vuoto=()=>({v:1,mov:{},cat:{},sal:{}});
 let D=vuoto();
 let generazione=0;   // aumenta a ogni modifica: serve alla sincronizzazione
 const F0=()=>({q:"",tipo:"",cat:"",mese:"",n:60});
-let S={mov:[],cats:{},sal:[],bud:{},border:[],keys:[],month:null,tab:"home",sub:"trd",f:F0(),w:{}};
+let S={mov:[],cats:{},sal:[],bud:{},border:[],keys:[],month:null,tab:"home",sub:"trd",f:F0()};
 
 function categorieIniziali(){CAT_INIZIALI.forEach(([n,g],i)=>D.cat[n]={id:n,g,e:"",b:0,ord:i,mod:1,del:false})}
 
@@ -581,14 +581,6 @@ function recur(){
   for(const x of S.mov){if(x.tipo==="Entrata"||x.s||!x.desc)continue;const n=x.desc.trim().toLowerCase();(g[n]=g[n]||{d:x.desc.trim(),cat:x.cat,ms:new Set(),v:[]}).ms.add(key(x));g[n].v.push(x.imp)}
   return Object.values(g).filter(r=>{if(r.ms.size<3)return false;const a=sum(r.v)/r.v.length;r.m=sum(r.v)/r.ms.size;return Math.max(...r.v)-Math.min(...r.v)<=a*.35}).sort((a,b)=>b.m-a.m);
 }
-function ricorrenti(){
-  const R=recur(),tm=sum(R.map(r=>r.m));
-  const rows=R.map(r=>`<tr><td>${em(r.cat)} ${esc(r.d)}</td><td>${r.ms.size}</td><td>${eur2(r.m)}</td><td>${eur(r.m*12)}</td></tr>`).join("");
-  return`<p class="note">Voci con la stessa descrizione in almeno 3 mesi e importo simile. Il costo annuo è la stima mensile per 12.</p>
-  <div class="kpis"><div class="kpi"><span class="note">Costo fisso al mese</span><b>${eur(tm)}</b></div><div class="kpi"><span class="note">Costo fisso all’anno</span><b>${eur(tm*12)}</b></div><div class="kpi"><span class="note">Voci trovate</span><b>${R.length}</b></div></div>
-  <div class="scroll"><table><thead><tr><th>Voce</th><th>Mesi</th><th>Al mese</th><th>All’anno</th></tr></thead><tbody>${rows||'<tr><td colspan="4" class="note">Nessuna voce ricorrente trovata.</td></tr>'}</tbody></table></div>`;
-}
-
 /* ---- Consigli ---- */
 function consigli(){
   const k=S.month,s=sums(k),h=hist(),T=[],p=partial(k),f=p?S.last.getUTCDate()/dim(k):1,sl=salary(k)||s.ti;
@@ -613,21 +605,6 @@ function consigli(){
   <p class="note" style="margin-top:20px">Indicazioni generali di analisi personale, non consulenza finanziaria.</p>`;
 }
 
-/* ---- What-if ---- */
-function base(){const ks=S.keys.filter(k=>k<=S.lastKey&&!partial(k)).slice(-12);return{h:hist(),sl:salary(S.lastKey)||sum(ks.map(k=>sums(k).ti))/(ks.length||1)}}
-function wres(){
-  const{h,sl}=base(),w=S.w;let a=0,b=0;
-  for(const c in h.a){a+=h.a[c];b+=h.a[c]*(1+(w[c]||0)/100)}
-  const r0=sl-a,r1=sl*(1+(w.__sal||0)/100)-b,cl=r1<r0?"bad":"ok";
-  return`<div class="kpi"><span class="note">Risparmio mensile oggi</span><b>${eur(r0)}</b></div><div class="kpi"><span class="note">Con lo scenario</span><b class="${cl}">${eur(r1)}</b></div><div class="kpi"><span class="note">Differenza in un anno</span><b class="${cl}">${eur((r1-r0)*12)}</b></div>`;
-}
-function whatif(){
-  const{h,sl}=base(),w=S.w,cs=Object.keys(h.a).sort((a,b)=>h.a[b]-h.a[a]);
-  const rows=cs.map(c=>`<div class="row"><span>${tile(c,1)} ${esc(c)}</span><input type="range" min="-50" max="50" step="5" value="${w[c]||0}" data-w="${esc(c)}" aria-label="Variazione ${esc(c)}"><span class="r">${(w[c]||0)>0?"+":""}${w[c]||0}% · ${eur(h.a[c]*(1+(w[c]||0)/100))}</span></div>`).join("");
-  return`<p class="note">Simulazione su uno stipendio di ${eur(sl)} e sulla media delle spese degli ultimi ${h.n} mesi completi. Sposta i cursori: verso sinistra spendi meno, verso destra di più.</p>
-  <div class="kpis" id="wr">${wres()}</div>
-  <div class="row"><span>💼 Stipendio</span><input type="range" min="-30" max="30" step="5" value="${w.__sal||0}" data-w="__sal" aria-label="Variazione stipendio"><span class="r">${(w.__sal||0)>0?"+":""}${w.__sal||0}%</span></div>${rows}`;
-}
 
 /* ---- Controlli ---- */
 function controlli(){
@@ -666,7 +643,7 @@ function impostazioni(){
 
 /* ---------------- disegno della pagina ---------------- */
 // pagine della sezione Altro, scelte dalla tendina (le Impostazioni si aprono dall'ingranaggio in alto)
-const SOTTO=[["trd","📈 Trend",trd],["ric","🔁 Ricorrenti",ricorrenti],["con","💡 Consigli",consigli],["wif","🎚️ What-if",whatif],["chk","✅ Controlli",controlli]];
+const SOTTO=[["trd","📈 Trend",trd],["con","💡 Consigli",consigli],["chk","✅ Controlli",controlli]];
 function render(){
   const a=$("#app");let html;
   S.MC=mappaColori(); // colori delle categorie usati dai riquadri delle emoji
@@ -1166,8 +1143,6 @@ $("#fileImp").addEventListener("change",e=>importaExcel(e.target.files[0]));
 $("#app").addEventListener("input",e=>{
   const f=e.target.dataset.f;
   if(f!==undefined){S.f[f]=e.target.value;S.f.n=60;$("#mo").innerHTML=movOut();return}
-  const w=e.target.dataset.w;
-  if(w!==undefined){const v=+e.target.value;S.w[w]=v;const h=hist();e.target.nextElementSibling.textContent=w==="__sal"?`${v>0?"+":""}${v}%`:`${v>0?"+":""}${v}% · ${eur(h.a[w]*(1+v/100))}`;$("#wr").innerHTML=wres()}
 });
 // budget: salva quando esci dal campo, senza ridisegnare tutta la pagina
 $("#app").addEventListener("change",e=>{

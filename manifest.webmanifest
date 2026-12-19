@@ -10,8 +10,8 @@
   "background_color": "#f4f7f6",
   "theme_color": "#f4f7f6",
   "icons": [
-    { "src": "icone/icona-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icone/icona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icone/icona-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "icone/torta-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icone/torta-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icone/torta-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

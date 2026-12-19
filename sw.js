@@ -1,7 +1,7 @@
 /* Service worker dell'app Finanza: tiene una copia dell'app nel telefono
    così si apre anche senza internet. Non tocca mai i dati né le chiamate a Microsoft.
    IMPORTANTE: quando cambi un file dell'app, aumenta VERSIONE (e la stessa costante in index.html). */
-const VERSIONE = "1.2.2";
+const VERSIONE = "1.2.4";
 const CACHE = "finanza-" + VERSIONE;
 const FILE_APP = [
   "./",
@@ -9,9 +9,9 @@ const FILE_APP = [
   "manifest.webmanifest",
   "lib/xlsx.full.min.js",
   "lib/msal-browser.min.js",
-  "icone/icona-192.png",
-  "icone/icona-512.png",
-  "icone/icona-maskable-512.png"
+  "icone/torta-192.png",
+  "icone/torta-512.png",
+  "icone/torta-maskable-512.png"
 ];
 
 self.addEventListener("install", e => {
