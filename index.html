@@ -281,8 +281,8 @@ dialog::backdrop{background:var(--velo)}
    vengono cifrati qui con la tua password e salvati come un unico file
    nella cartella privata dell'app sul tuo OneDrive.
    ===================================================================== */
-const VERSIONE = "1.0.0";            // tienila uguale a VERSIONE in sw.js
-const CLIENT_ID_PREDEFINITO = "";     // "ID applicazione" di Microsoft: si può anche incollare dalle Impostazioni
+const VERSIONE = "1.0.1";            // tienila uguale a VERSIONE in sw.js
+const CLIENT_ID_PREDEFINITO = "fef016c6-731e-4774-93e7-0da99f6c922f"; // "ID applicazione" Microsoft (non segreto); si può cambiare dalle Impostazioni
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const EMO={"Affitto/Mutuo":"🏠","Bollette":"💡","Spesa":"🛒","Trasporti/Auto":"🚗","Salute e cura personale":"🩺","Sport":"🏋️","Tasse e assicurazioni":"🧾","Ristoranti/Bar":"🍕","Abbonamenti":"📺","Intrattenimento/Svago":"🎮","Abbigliamento":"👕","Elettronica/Tecnologia":"💻","Viaggi":"✈️","Regali":"🎁","Regali Fatti":"🎁","Regali Ricevuti":"🎀","Altro":"📦","Stipendio":"💼","Bonus":"🎉","Rimborsi":"↩️","Interessi":"📈","Vendite":"🏷️"};
@@ -1035,7 +1035,7 @@ function aggiornaStato(){
 }
 function syncHtml(){
   if(!window.isSecureContext||location.protocol==="file:")return`<p style="margin:0">La sincronizzazione funziona solo aprendo l'app dal suo indirizzo internet (https), non con doppio clic.</p>`;
-  if(!clientId())return`<p style="margin-top:0">Non ancora configurata: per ora i dati restano solo su questo dispositivo.</p>
+  if(!clientId()||S.mostraCid)return`<p style="margin-top:0">${clientId()?"Incolla il nuovo ID applicazione.":"Non ancora configurata: per ora i dati restano solo su questo dispositivo."}</p>
     <p class="note">Segui la guida (GUIDA-INSTALLAZIONE) per registrare l'app su Microsoft, poi incolla qui l'<b>ID applicazione (client)</b>.</p>
     <div class="ctl"><input type="text" id="cidInput" placeholder="es. 1a2b3c4d-…" style="flex:1;min-width:200px" autocomplete="off" aria-label="ID applicazione"><button type="button" class="pri" data-azione="salvaCid">Salva</button></div>`;
   const acc=MS&&MS.getActiveAccount();
@@ -1087,8 +1087,8 @@ document.addEventListener("click",async e=>{
       const now=Date.now();for(const c of COLL)for(const id in D[c])if(!D[c][id].del)D[c][id]={...D[c][id],del:true,mod:now};
       modificato();return toast("Dati cancellati")}
     case"salvaCid":{const v=($("#cidInput").value||"").trim();if(!/^[0-9a-f-]{36}$/i.test(v))return toast("L'ID applicazione ha la forma 1a2b3c4d-5e6f-…, 36 caratteri");
-      localStorage.setItem("app-client-id",v);MS=null;try{await avviaMsal()}catch(err){toast("ID non valido o errore di Microsoft")}aggiornaStato();return}
-    case"cambiaCid":localStorage.removeItem("app-client-id");MS=null;aggiornaStato();return;
+      localStorage.setItem("app-client-id",v);S.mostraCid=false;MS=null;try{await avviaMsal()}catch(err){toast("ID non valido o errore di Microsoft")}aggiornaStato();return}
+    case"cambiaCid":S.mostraCid=true;aggiornaStato();return;
     case"accedi":try{await accedi()}catch(err){toast("Accesso non riuscito: "+(err.message||err))}return;
     case"password":return impostaPassword();
     case"dimenticata":return cambiaPassword(true);
