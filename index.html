@@ -1,0 +1,1160 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Finanza</title>
+<meta name="theme-color" id="coloreBarra" content="#ffffff">
+<meta name="description" content="Spese, budget e risparmi: i dati restano sul tuo dispositivo.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone/icona-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ================= DESIGN SYSTEM (identico alle due dashboard) ================= */
+:root{
+  color-scheme:light;
+  --font:"Inter",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  --pagina:#f5f6f8; --superficie:#ffffff; --superficie-2:#f0f2f5;
+  --testo:#191919; --testo-2:#5c636b; --bordo:#e2e5e9; --griglia:#e7e7e7; --asse:#c2c2c2;
+  --accento:#1b64be; --accento-tenue:#e3eefc; --su-accento:#ffffff;
+  --positivo:#006c10; --negativo:#b3261e; --positivo-tenue:#e2f4e4; --negativo-tenue:#fbe6e4;
+  --avviso:#8a5a00; --avviso-tenue:#fff4d6;
+  --cella-input:#fffbe6;
+  /* colori delle categorie (palette validata per daltonismo, ordine fisso) */
+  --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --s5:#ee7fac; --s6:#008a17; --s7:#6a4ce2; --s8:#ec4647; --s0:#8c939b;
+  /* colori di stato delle barre del budget (ok / quasi / sforato) */
+  --stato-ok:#0aac23; --stato-quasi:#f2a600; --stato-sforato:#dc3c3d;
+  --raggio:12px; --ombra:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);
+  --velo:rgba(0,0,0,.45);
+}
+@media (prefers-color-scheme:dark){
+  :root:where(:not([data-theme="light"])){
+    color-scheme:dark;
+    --pagina:#0e1012; --superficie:#191b1e; --superficie-2:#22252a;
+    --testo:#efefef; --testo-2:#a3a9b0; --bordo:#2d3136; --griglia:#303030; --asse:#474747;
+    --accento:#6aabf1; --accento-tenue:#1a2c44; --su-accento:#0b0b0b;
+    --positivo:#53c556; --negativo:#ff7b72; --positivo-tenue:#16301a; --negativo-tenue:#3a1c1a;
+    --avviso:#f5c451; --avviso-tenue:#3a2f12;
+    --cella-input:#2a2716;
+    --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23; --s7:#9887ef; --s8:#eb6263; --s0:#7d848c;
+    --stato-ok:#0aac23; --stato-quasi:#fbb315; --stato-sforato:#eb6263;
+    --ombra:none; --velo:rgba(0,0,0,.65);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --pagina:#0e1012; --superficie:#191b1e; --superficie-2:#22252a;
+  --testo:#efefef; --testo-2:#a3a9b0; --bordo:#2d3136; --griglia:#303030; --asse:#474747;
+  --accento:#6aabf1; --accento-tenue:#1a2c44; --su-accento:#0b0b0b;
+  --positivo:#53c556; --negativo:#ff7b72; --positivo-tenue:#16301a; --negativo-tenue:#3a1c1a;
+  --avviso:#f5c451; --avviso-tenue:#3a2f12;
+  --cella-input:#2a2716;
+  --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23; --s7:#9887ef; --s8:#eb6263; --s0:#7d848c;
+  --stato-ok:#0aac23; --stato-quasi:#fbb315; --stato-sforato:#eb6263;
+  --ombra:none; --velo:rgba(0,0,0,.65);
+}
+
+/* ================= BASE ================= */
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--pagina);color:var(--testo);font:15px/1.45 var(--font);
+  padding-bottom:calc(76px + env(safe-area-inset-bottom,0px));-webkit-tap-highlight-color:transparent}
+.wrap{max-width:900px;margin:0 auto;padding:14px 14px 24px}
+h1{font-size:18px;font-weight:700;letter-spacing:-.01em;margin:0}
+h2{font-size:16px;font-weight:600;margin:26px 0 10px}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+select,button,.btn,input{font:inherit;color:var(--testo);background:var(--superficie);border:1px solid var(--bordo);border-radius:10px;padding:8px 12px;min-height:40px}
+button,.btn{cursor:pointer;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:hover,.btn:hover{background:var(--superficie-2)}
+:focus-visible{outline:3px solid var(--accento);outline-offset:2px}
+.pri{background:var(--accento);color:var(--su-accento);border-color:var(--accento);font-weight:600}
+.pri:hover{background:var(--accento);filter:brightness(1.08)}
+.pericolo{color:var(--negativo)}
+input[type=range]{width:100%;accent-color:var(--accento);padding:0;border:0;background:none}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--accento)}
+.note{color:var(--testo-2);font-size:13px}
+.ok{color:var(--positivo)}.warn{color:var(--avviso)}.bad{color:var(--negativo)}
+[hidden]{display:none!important}
+
+/* barra in alto */
+.barra{position:sticky;top:0;z-index:5;background:var(--superficie);border-bottom:1px solid var(--bordo);
+  padding:calc(8px + env(safe-area-inset-top,0px)) 14px 8px}
+.barra .dentro{max-width:900px;margin:0 auto;display:flex;align-items:center;gap:8px}
+.barra h1{flex:1;white-space:nowrap}
+.barra select{max-width:48vw}
+#stato{font-size:12px;border-radius:999px;padding:4px 10px;min-height:32px;white-space:nowrap;background:var(--superficie-2);border-color:transparent}
+#stato.ok{color:var(--positivo)}#stato.bad{color:var(--negativo)}#stato.warn{color:var(--avviso)}
+
+/* barra di navigazione in basso */
+nav.basso{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--superficie);border-top:1px solid var(--bordo);
+  padding-bottom:env(safe-area-inset-bottom,0px)}
+nav.basso .dentro{max-width:600px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+nav.basso button{background:none;border:0;border-radius:0;flex-direction:column;gap:2px;padding:8px 2px;font-size:11px;color:var(--testo-2);min-height:58px}
+nav.basso button .ic{font-size:20px;line-height:1}
+nav.basso button.on{color:var(--accento);font-weight:600}
+nav.basso button.fab .ic{width:50px;height:50px;border-radius:50%;background:var(--accento);color:var(--su-accento);display:flex;align-items:center;justify-content:center;font-size:28px;margin-top:-22px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+
+/* card principale e KPI */
+.hero{background:var(--superficie);border:1px solid var(--bordo);border-radius:var(--raggio);padding:18px;box-shadow:var(--ombra)}
+.big{font-size:36px;font-weight:700;line-height:1.1;letter-spacing:-.02em;margin:4px 0;font-variant-numeric:tabular-nums}
+.ribbon{display:flex;height:48px;border-radius:10px;overflow:hidden;background:var(--superficie-2);margin:16px 0 10px;gap:2px}
+.ribbon span{display:flex;align-items:center;justify-content:center;font-size:22px;min-width:0;overflow:hidden}
+.leg{display:flex;flex-wrap:wrap;gap:6px 8px;margin:12px 0 10px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--superficie-2);border-radius:999px;padding:4px 12px;font-size:13px}
+.chip i{width:10px;height:10px;border-radius:3px}
+.chip b{font-weight:600;font-variant-numeric:tabular-nums}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:14px 0 20px}
+.kpi{background:var(--superficie);border:1px solid var(--bordo);border-radius:var(--raggio);padding:12px 14px;box-shadow:var(--ombra)}
+.kpi>.note:first-child{font-weight:500}
+.kpi b{display:block;font-size:22px;font-weight:700;letter-spacing:-.02em;margin:2px 0;font-variant-numeric:tabular-nums}
+
+/* righe con barra */
+.row{display:grid;grid-template-columns:minmax(140px,1.2fr) 2fr minmax(120px,.8fr);gap:12px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--bordo)}
+.bar{height:10px;border-radius:5px;background:var(--superficie-2);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:5px}
+.r{text-align:right;font-variant-numeric:tabular-nums}
+
+/* elenchi di movimenti */
+.lista{background:var(--superficie);border:1px solid var(--bordo);border-radius:var(--raggio);overflow:hidden;box-shadow:var(--ombra)}
+.voce{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:10px 12px;width:100%;text-align:left;
+  background:none;border:0;border-bottom:1px solid var(--bordo);border-radius:0;font-weight:400;min-height:56px}
+.lista>.voce:last-child,.lista>.bvoce:last-child{border-bottom:0}
+.voce .em{font-size:22px;text-align:center}
+.voce .t{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.voce .s{display:block;font-size:12px;color:var(--testo-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.voce>span:nth-child(2){min-width:0}
+.voce .v{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.giorno{font-size:12px;font-weight:600;color:var(--testo-2);padding:14px 4px 6px}
+.giorno::first-letter{text-transform:uppercase}
+
+/* budget */
+.bvoce{display:grid;grid-template-columns:1fr 104px;gap:8px 12px;align-items:center;padding:12px;border-bottom:1px solid var(--bordo)}
+.bvoce .bar{grid-column:1/-1}
+.bvoce input{text-align:right;width:100%;background:var(--cella-input);font-variant-numeric:tabular-nums}
+.bvoce .t{font-weight:500}.bvoce .s{font-size:12px;color:var(--testo-2)}
+
+/* tabelle */
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--bordo);white-space:nowrap}
+th{color:var(--testo-2);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;background:var(--superficie)}
+th:first-child,td:first-child{text-align:left}
+svg text{font-family:var(--font);fill:var(--testo-2);font-variant-numeric:tabular-nums}
+
+/* filtri e sotto-schede */
+.filtri{display:grid;gap:8px;margin-bottom:12px}
+.filtri input{width:100%}
+.filtri .ctl select{flex:1;min-width:0}
+.sottoschede{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px;scrollbar-width:none}
+.sottoschede button{white-space:nowrap;border-radius:999px;padding:6px 14px;min-height:36px}
+.sottoschede button[aria-pressed=true]{background:var(--accento);color:var(--su-accento);border-color:var(--accento)}
+
+/* stato vuoto, avvisi, messaggi */
+.drop{border:2px dashed var(--bordo);border-radius:var(--raggio);background:var(--superficie);padding:40px 20px;text-align:center}
+.drop .e{font-size:42px}
+.avviso{background:var(--avviso-tenue);color:var(--testo);border-radius:var(--raggio);padding:12px 14px;margin-bottom:12px;font-size:14px}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:20;display:grid;gap:8px;width:max-content;max-width:calc(100vw - 24px)}
+.toast{background:var(--testo);color:var(--superficie);border-radius:10px;padding:10px 14px;box-shadow:0 4px 12px rgba(0,0,0,.25);display:flex;gap:12px;align-items:center}
+.toast button{background:none;border:0;color:var(--superficie);font-weight:700;text-decoration:underline;min-height:0;padding:4px}
+
+/* finestre (aggiungi movimento, categoria, conferme) */
+dialog{border:0;padding:0;background:var(--superficie);color:var(--testo);border-radius:16px;width:min(560px,calc(100vw - 24px));
+  max-height:calc(100dvh - 24px);box-shadow:0 10px 30px rgba(0,0,0,.3)}
+dialog::backdrop{background:var(--velo)}
+.dlg-testa{display:flex;align-items:center;gap:8px;padding:10px 12px 10px 16px;border-bottom:1px solid var(--bordo);position:sticky;top:0;background:var(--superficie);z-index:1}
+.dlg-testa h2{margin:0;flex:1}
+.dlg-corpo{padding:16px;display:grid;gap:14px}
+.dlg-piede{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--bordo);position:sticky;bottom:0;background:var(--superficie)}
+.campo label,.etichetta{display:block;font-size:13px;font-weight:500;color:var(--testo-2);margin-bottom:4px}
+.campo input,.campo select{width:100%;min-height:46px}
+.importo{font-size:30px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border-radius:999px;padding:6px 12px;min-height:40px;font-weight:400}
+.chips button[aria-pressed=true]{background:var(--accento);color:var(--su-accento);border-color:var(--accento);font-weight:600}
+.seg{display:inline-flex;background:var(--superficie-2);border-radius:10px;padding:3px;gap:3px}
+.seg button{border:0;background:none;padding:6px 16px;min-height:38px}
+.seg button[aria-pressed=true]{background:var(--superficie);box-shadow:0 1px 3px rgba(0,0,0,.15);font-weight:600}
+.spunta{display:flex;gap:10px;align-items:center}
+.errore{color:var(--negativo);font-size:14px;min-height:1em}
+.due{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+@media(max-width:620px){
+  dialog.foglio{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0}
+  dialog.foglio[open]{display:flex;flex-direction:column}
+  dialog.foglio .dlg-corpo{flex:1;overflow-y:auto;align-content:start}
+  .wrap{padding:12px 12px 24px}
+  .row{grid-template-columns:1fr 1fr}.row .bar{grid-column:1/-1;order:3}
+  .big{font-size:30px}
+  .kpis{grid-template-columns:1fr 1fr;gap:10px}
+  .kpi{padding:10px 12px}.kpi b{font-size:18px}
+}
+</style>
+</head>
+<body>
+<header class="barra"><div class="dentro">
+  <h1 id="titolo">Finanza</h1>
+  <select id="mese" aria-label="Mese da mostrare"></select>
+  <button id="stato" type="button" title="Stato della sincronizzazione">📱 Locale</button>
+</div></header>
+
+<main class="wrap" id="app"></main>
+
+<nav class="basso" aria-label="Sezioni"><div class="dentro">
+  <button type="button" data-tab="home" class="on"><span class="ic" aria-hidden="true">🏠</span>Home</button>
+  <button type="button" data-tab="mov"><span class="ic" aria-hidden="true">📋</span>Movimenti</button>
+  <button type="button" class="fab" data-azione="nuovo"><span class="ic" aria-hidden="true">＋</span>Aggiungi</button>
+  <button type="button" data-tab="bud"><span class="ic" aria-hidden="true">🎯</span>Budget</button>
+  <button type="button" data-tab="altro"><span class="ic" aria-hidden="true">☰</span>Altro</button>
+</div></nav>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<input id="fileImp" type="file" accept=".xlsx,.xlsm" hidden>
+
+<!-- Finestra: nuovo / modifica movimento -->
+<dialog id="dlgMov" class="foglio" aria-labelledby="mfTitolo">
+  <div class="dlg-testa"><h2 id="mfTitolo">Nuovo movimento</h2><button type="button" data-chiudi aria-label="Chiudi">✕</button></div>
+  <div class="dlg-corpo">
+    <div class="seg" role="group" aria-label="Tipo"><button type="button" data-tipo="Uscita" aria-pressed="true">Uscita</button><button type="button" data-tipo="Entrata" aria-pressed="false">Entrata</button></div>
+    <div class="campo"><label for="mfImp">Importo (€)</label><input id="mfImp" class="importo" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00"></div>
+    <div><span class="etichetta" id="mfCatEt">Categoria</span><div class="chips" id="mfCat" role="group" aria-labelledby="mfCatEt"></div></div>
+    <div class="campo"><label for="mfDesc">Descrizione</label><input id="mfDesc" type="text" list="mfSugg" autocomplete="off" placeholder="es. Supermercato"><datalist id="mfSugg"></datalist></div>
+    <div class="due">
+      <div class="campo"><label for="mfData">Data</label><input id="mfData" type="date"></div>
+      <div class="campo"><label for="mfNote">Note</label><input id="mfNote" type="text" autocomplete="off"></div>
+    </div>
+    <label class="spunta" id="mfSRiga"><input id="mfS" type="checkbox"> <span>⭐ Spesa straordinaria <span class="note">(esclusa da budget e medie)</span></span></label>
+    <p class="errore" id="mfErr" role="alert"></p>
+  </div>
+  <div class="dlg-piede">
+    <button type="button" id="mfElimina" class="pericolo" style="margin-right:auto">🗑️ Elimina</button>
+    <button type="button" data-chiudi>Annulla</button>
+    <button type="button" id="mfSalva" class="pri">Salva</button>
+  </div>
+</dialog>
+
+<!-- Finestra: categoria -->
+<dialog id="dlgCat" aria-labelledby="cfTitolo">
+  <div class="dlg-testa"><h2 id="cfTitolo">Categoria</h2><button type="button" data-chiudi aria-label="Chiudi">✕</button></div>
+  <div class="dlg-corpo">
+    <div class="campo"><label for="cfNome">Nome</label><input id="cfNome" type="text" autocomplete="off" maxlength="40"></div>
+    <div class="due">
+      <div class="campo"><label for="cfGruppo">Gruppo</label><select id="cfGruppo"><option>Indispensabile</option><option>Discrezionale</option><option>Entrata</option></select></div>
+      <div class="campo"><label for="cfEmoji">Emoji</label><input id="cfEmoji" type="text" maxlength="4" autocomplete="off" placeholder="🏷️"></div>
+    </div>
+    <div class="campo" id="cfBudRiga"><label for="cfBud">Budget mensile (€)</label><input id="cfBud" type="text" inputmode="decimal" autocomplete="off" placeholder="nessuno"></div>
+    <p class="errore" id="cfErr" role="alert"></p>
+  </div>
+  <div class="dlg-piede">
+    <button type="button" id="cfElimina" class="pericolo" style="margin-right:auto">🗑️ Elimina</button>
+    <button type="button" data-chiudi>Annulla</button>
+    <button type="button" id="cfSalva" class="pri">Salva</button>
+  </div>
+</dialog>
+
+<!-- Finestra: password della sincronizzazione -->
+<dialog id="dlgPw" aria-labelledby="pwTitolo">
+  <div class="dlg-testa"><h2 id="pwTitolo">Password</h2><button type="button" data-chiudi aria-label="Chiudi">✕</button></div>
+  <div class="dlg-corpo">
+    <p id="pwTesto" style="margin:0"></p>
+    <div class="campo"><label for="pw1">Password</label><input id="pw1" type="password" autocomplete="new-password"></div>
+    <div class="campo" id="pw2Riga"><label for="pw2">Ripeti la password</label><input id="pw2" type="password" autocomplete="new-password"></div>
+    <p class="errore" id="pwErr" role="alert"></p>
+  </div>
+  <div class="dlg-piede"><button type="button" data-chiudi>Annulla</button><button type="button" id="pwOk" class="pri">Conferma</button></div>
+</dialog>
+
+<!-- Finestra: domanda generica -->
+<dialog id="dlgConf" aria-labelledby="dcTitolo">
+  <div class="dlg-testa"><h2 id="dcTitolo"></h2></div>
+  <div class="dlg-corpo"><p id="dcTesto" style="margin:0;white-space:pre-line"></p></div>
+  <div class="dlg-piede" id="dcPulsanti"></div>
+</dialog>
+
+<script src="lib/xlsx.full.min.js"></script>
+<script src="lib/msal-browser.min.js"></script>
+<script>
+"use strict";
+/* =====================================================================
+   App Finanza — Fase 1: spese e budget.
+   I dati vivono in questo dispositivo (IndexedDB). Se colleghi OneDrive,
+   vengono cifrati qui con la tua password e salvati come un unico file
+   nella cartella privata dell'app sul tuo OneDrive.
+   ===================================================================== */
+const VERSIONE = "1.0.0";            // tienila uguale a VERSIONE in sw.js
+const CLIENT_ID_PREDEFINITO = "";     // "ID applicazione" di Microsoft: si può anche incollare dalle Impostazioni
+
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const EMO={"Affitto/Mutuo":"🏠","Bollette":"💡","Spesa":"🛒","Trasporti/Auto":"🚗","Salute e cura personale":"🩺","Sport":"🏋️","Tasse e assicurazioni":"🧾","Ristoranti/Bar":"🍕","Abbonamenti":"📺","Intrattenimento/Svago":"🎮","Abbigliamento":"👕","Elettronica/Tecnologia":"💻","Viaggi":"✈️","Regali":"🎁","Regali Fatti":"🎁","Regali Ricevuti":"🎀","Altro":"📦","Stipendio":"💼","Bonus":"🎉","Rimborsi":"↩️","Interessi":"📈","Vendite":"🏷️"};
+const FIX=new Set(["Affitto/Mutuo","Bollette","Abbonamenti","Tasse e assicurazioni"]);
+const GRUPPI=["Indispensabile","Discrezionale","Entrata"];
+// categorie proposte al primo avvio (spariscono se importi il tuo Excel con "Sostituisci")
+const CAT_INIZIALI=[["Affitto/Mutuo","Indispensabile"],["Bollette","Indispensabile"],["Spesa","Indispensabile"],["Trasporti/Auto","Indispensabile"],["Salute e cura personale","Indispensabile"],["Tasse e assicurazioni","Indispensabile"],["Ristoranti/Bar","Discrezionale"],["Abbonamenti","Discrezionale"],["Intrattenimento/Svago","Discrezionale"],["Abbigliamento","Discrezionale"],["Elettronica/Tecnologia","Discrezionale"],["Sport","Discrezionale"],["Viaggi","Discrezionale"],["Regali","Discrezionale"],["Altro","Discrezionale"],["Stipendio","Entrata"],["Bonus","Entrata"],["Rimborsi","Entrata"],["Interessi","Entrata"]];
+const N_COLORI=7;
+
+/* ---------------- formati all'italiana ---------------- */
+// useGrouping "always": senza, l'italiano scrive 2100 € invece di 2.100 €
+const eur=n=>new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR",maximumFractionDigits:0,useGrouping:"always"}).format(n||0);
+const eur2=n=>new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR",useGrouping:"always"}).format(n||0);
+const numIt=n=>Number(n).toLocaleString("it-IT",{maximumFractionDigits:2,useGrouping:false});
+const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const mlab=(k,o)=>k==="L12"?"Ultimi 12 mesi":new Intl.DateTimeFormat("it-IT",Object.assign({timeZone:"UTC"},o||{month:"long",year:"numeric"})).format(new Date(Date.UTC(Math.floor(k/12),k%12,1)));
+const key=x=>x.y*12+x.m;
+const dim=k=>new Date(Date.UTC(Math.floor(k/12),k%12+1,0)).getUTCDate();
+const sum=a=>a.reduce((s,v)=>s+v,0);
+const oggiUTC=()=>{const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())};
+const dataISO=t=>new Date(t).toISOString().slice(0,10);
+const daISO=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||"");return m?Date.UTC(+m[1],m[2]-1,+m[3]):null};
+const dstr=x=>x.d.toLocaleDateString("it-IT",{timeZone:"UTC"});
+const nuovoId=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);
+// legge un importo scritto all'italiana: "12,50", "1.234,5", "1234.5", "1.200"
+function leggiImporto(s){
+  s=String(s??"").replace(/[€\s]/g,"");if(!s)return NaN;
+  if(s.includes(","))s=s.replace(/\./g,"").replace(",",".");
+  else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,"");
+  return Number(s);
+}
+
+/* ---------------- archivio locale (IndexedDB) ---------------- */
+const DB={
+  db:null,
+  apri(){return new Promise((ok,ko)=>{const r=indexedDB.open("finanza-app",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>{DB.db=r.result;ok()};r.onerror=()=>ko(r.error)})},
+  op(modo,f){return new Promise((ok,ko)=>{if(!DB.db)return ok(undefined);const tx=DB.db.transaction("kv",modo),r=f(tx.objectStore("kv"));tx.oncomplete=()=>ok(r.result);tx.onerror=()=>ko(tx.error)})},
+  leggi(k){return DB.op("readonly",s=>s.get(k))},
+  scrivi(k,v){return DB.op("readwrite",s=>s.put(v,k))},
+  cancella(k){return DB.op("readwrite",s=>s.delete(k))}
+};
+
+/* ---------------- dati ----------------
+   D.mov: movimenti   {id, t (data, mezzanotte UTC), desc, tipo, cat, imp, note, s (straordinaria), mod, del}
+   D.cat: categorie   {id (= nome), g (gruppo), e (emoji), b (budget mensile), ord, mod, del}
+   D.sal: stipendi    {id, t (dal mese), v (netto mensile), mod, del}
+   "mod" = quando è stato modificato, "del" = eliminato: servono a unire i dati di più dispositivi. */
+const COLL=["mov","cat","sal"];
+const vuoto=()=>({v:1,mov:{},cat:{},sal:{}});
+let D=vuoto();
+let generazione=0;   // aumenta a ogni modifica: serve alla sincronizzazione
+const F0=()=>({q:"",tipo:"",cat:"",mese:"",n:60});
+let S={mov:[],cats:{},sal:[],bud:{},border:[],keys:[],month:null,tab:"home",sub:"trd",f:F0(),w:{}};
+
+function categorieIniziali(){CAT_INIZIALI.forEach(([n,g],i)=>D.cat[n]={id:n,g,e:"",b:0,ord:i,mod:1,del:false})}
+
+// ricava dai dati salvati le strutture usate dai calcoli (le stesse della Dashboard finanziaria)
+function ricostruisci(){
+  const cats={},bd={},ordine=[];
+  Object.values(D.cat).filter(c=>!c.del).sort((a,b)=>(a.ord??999)-(b.ord??999)||a.id.localeCompare(b.id,"it"))
+    .forEach(c=>{cats[c.id]={g:c.g,e:c.e||""};if(c.b)bd[c.id]=c.b;ordine.push(c.id)});
+  S.cats=cats;S.bud=bd;S.border=ordine;
+  S.sal=Object.values(D.sal).filter(x=>!x.del).sort((a,b)=>a.t-b.t);
+  S.mov=Object.values(D.mov).filter(x=>!x.del).map(x=>{const d=new Date(x.t);return Object.assign({},x,{d,y:d.getUTCFullYear(),m:d.getUTCMonth()})});
+  S.last=new Date(oggiUTC());S.lastKey=S.last.getUTCFullYear()*12+S.last.getUTCMonth();
+  S.keys=[...new Set(S.mov.map(key).concat(S.lastKey))].sort((a,b)=>a-b);
+  if(S.month!=="L12"&&!S.keys.includes(S.month))S.month=S.lastKey;
+}
+// da chiamare dopo ogni modifica fatta dall'utente
+function modificato(opz={}){
+  generazione++;SY.sporco=true;
+  DB.scrivi("dati",D).catch(()=>toast("Non riesco a salvare nella memoria del telefono"));
+  DB.scrivi("sync",SY).catch(()=>{});
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+  ricostruisci();if(opz.render!==false)render();
+  aggiornaStato();programmaSync();
+}
+
+/* ---------------- calcoli (ripresi dalla Dashboard finanziaria) ---------------- */
+// (senza mesi completi alle spalle usa le spese del periodo mostrato)
+function mappaColori(){let a=hist().a;if(!Object.keys(a).length)a=sums(S.month).o;const m={};Object.keys(a).sort((x,y)=>a[y]-a[x]).slice(0,N_COLORI).forEach((c,i)=>m[c]=`var(--s${i+1})`);return m}
+const colCat=(m,c)=>m[c]||"var(--s0)";
+const em=c=>(S.cats[c]&&S.cats[c].e)||EMO[c]||"🏷️";
+const partial=k=>k===S.lastKey&&S.last.getUTCDate()<dim(k);
+const per=k=>k==="L12"?S.keys.filter(q=>q>S.lastKey-12&&q<=S.lastKey):[k];
+const W=k=>k==="L12"?per(k).length:1;
+const bud=c=>S.bud[c]||0;
+function sums(k){
+  const o={},e={},P=new Set(per(k));let ti=0,tu=0,xt=0;
+  for(const x of S.mov){if(!P.has(key(x)))continue;if(x.tipo==="Entrata"){e[x.cat]=(e[x.cat]||0)+x.imp;ti+=x.imp}else{tu+=x.imp;if(x.s)xt+=x.imp;else o[x.cat]=(o[x.cat]||0)+x.imp}}
+  return{o,e,ti,tu,xt,tn:tu-xt};
+}
+function salary(k){if(k==="L12"){const v=per(k).map(salary).filter(x=>x!==null);return v.length?sum(v):null}const end=Date.UTC(Math.floor(k/12),k%12+1,0);let v=null;for(const s of S.sal)if(s.t<=end)v=s.v;return v}
+function hist(){
+  const ks=S.keys.filter(k=>k<=S.lastKey&&!partial(k)).slice(-12),a={};
+  for(const k of ks){const s=sums(k).o;for(const c in s)a[c]=(a[c]||0)+s[c]}
+  for(const c in a)a[c]/=(ks.length||1);
+  return{a,n:ks.length};
+}
+function expCats(){
+  const s=new Set(Object.keys(S.cats).filter(c=>S.cats[c].g!=="Entrata"));
+  S.mov.forEach(x=>{if(x.tipo!=="Entrata")s.add(x.cat)});
+  return[...s];
+}
+function status(p){return p>1?"bad":p>.85?"warn":"ok"}
+const coloreStato=p=>`var(--stato-${{ok:"ok",warn:"quasi",bad:"sforato"}[status(p)]})`;
+
+/* ---------------- piccoli componenti ---------------- */
+const voce=(x,sotto)=>`<button type="button" class="voce" data-mod="${esc(x.id)}"><span class="em" aria-hidden="true">${em(x.cat)}</span><span><span class="t">${esc(x.desc||x.cat)}${x.s?' <span title="Spesa straordinaria">⭐</span>':""}</span><span class="s">${sotto||dstr(x)+" · "+esc(x.cat)}</span></span><span class="v ${x.tipo==="Entrata"?"ok":""}">${x.tipo==="Entrata"?"+":"−"}${eur2(x.imp)}</span></button>`;
+const lista=(a,f)=>a.length?`<div class="lista">${a.map(x=>voce(x,f&&f(x))).join("")}</div>`:"";
+
+function toast(testo,azione,durata=3500){
+  const e=document.createElement("div");e.className="toast";e.innerHTML=`<span>${esc(testo)}</span>`;
+  const via=()=>e.remove();
+  if(azione){const b=document.createElement("button");b.type="button";b.textContent=azione.testo;b.onclick=()=>{via();azione.fn()};e.appendChild(b)}
+  $("#toast").appendChild(e);if(durata)setTimeout(via,durata);
+}
+
+/* ---------------- finestre: apertura/chiusura col tasto Indietro di Android ---------------- */
+const PILA=[];
+function apri(d){d.showModal();PILA.push(d);history.pushState({dlg:PILA.length},"")}
+function chiudi(d){if(!d.open)return;if(PILA[PILA.length-1]===d)history.back();else d.close()}
+addEventListener("popstate",()=>{const d=PILA.pop();if(d&&d.open)d.close()});
+$$("dialog").forEach(d=>{
+  d.addEventListener("cancel",e=>{e.preventDefault();chiudi(d)});
+  d.addEventListener("click",e=>{if(e.target.closest("[data-chiudi]"))chiudi(d)});
+});
+// domanda con più risposte: restituisce la chiave del pulsante scelto (o null)
+function chiedi(titolo,testo,pulsanti){
+  const d=$("#dlgConf");$("#dcTitolo").textContent=titolo;$("#dcTesto").textContent=testo;
+  $("#dcPulsanti").innerHTML=pulsanti.map(([k,t,cl],i)=>`<button type="button" data-k="${k}" class="${cl||(i===0?"pri":"")}">${esc(t)}</button>`).join("");
+  return new Promise(ok=>{
+    let scelta=null;
+    $("#dcPulsanti").onclick=e=>{const b=e.target.closest("[data-k]");if(!b)return;scelta=b.dataset.k;chiudi(d)};
+    d.addEventListener("close",()=>ok(scelta),{once:true});
+    apri(d);
+  });
+}
+
+/* =====================================================================
+   VISTE
+   ===================================================================== */
+function benvenuto(){
+  return`<div class="drop"><div class="e">👋</div><h2>Benvenuto</h2>
+  <p class="note">Aggiungi la prima spesa con il pulsante ＋ qui sotto, oppure importa il tuo file <b>SpesePersonali.xlsx</b>.</p>
+  <div class="ctl" style="justify-content:center;margin-top:14px"><button class="pri" type="button" data-azione="nuovo">＋ Aggiungi movimento</button><label class="btn" for="fileImp">📂 Importa Excel</label></div></div>`;
+}
+
+function home(){
+  if(!S.mov.length)return benvenuto();
+  const k=S.month,s=sums(k),sl=salary(k),B=expCats().reduce((a,c)=>a+bud(c),0)*W(k);
+  const base=sl||s.ti||0,left=base-s.tu;
+  const cats=Object.entries(s.o).sort((a,b)=>b[1]-a[1]),MC=mappaColori();
+  const proprie=cats.filter(([c])=>MC[c]),altre=cats.filter(([c])=>!MC[c]),vAltre=altre.reduce((a,x)=>a+x[1],0);
+  const fette=proprie.map(([c,v])=>({t:`${em(c)} ${esc(c)}`,n:c,v,col:MC[c],e:em(c)}));
+  if(vAltre>0)fette.push({t:altre.length===1?`${em(altre[0][0])} ${esc(altre[0][0])}`:`Altre ${altre.length} categorie`,n:"Altre",v:vAltre,col:"var(--s0)",e:"➕",tip:altre.map(([c,v])=>`${c}: ${eur(v)}`).join(" · ")});
+  const rib=fette.map(f=>`<span title="${esc(f.tip||f.n+": "+eur(f.v))}" style="flex:${f.v};background:${f.col}">${f.v/(s.tn||1)>.05?f.e:""}</span>`).join("");
+  const leg=fette.map(f=>`<span class="chip"><i style="background:${f.col}"></i>${f.t} <b>${eur(f.v)}</b></span>`).join("");
+  let proj="";
+  if(partial(k)){
+    const d=S.last.getUTCDate(),n=dim(k);let fix=0,vr=0;
+    for(const c in s.o)FIX.has(c)?fix+=s.o[c]:vr+=s.o[c];
+    const p=fix+vr/d*n;
+    proj=`<div class="kpi"><span class="note">Stima a fine mese</span><b class="${B&&p>B?"bad":""}">${eur(p)}</b><span class="note">${B?"su un budget di "+eur(B):"spese fisse + ritmo di quelle variabili"}</span></div>`;
+  }
+  const righe=cats.map(([c,v])=>{
+    const b=bud(c)*W(k),p=b?v/b:0;
+    return`<div class="row"><span>${em(c)} ${esc(c)}</span><div class="bar"><i style="width:${b?Math.min(p,1.5)/1.5*100:Math.min(v/(cats[0][1]||1),1)*100}%;background:${b?coloreStato(p):colCat(MC,c)}"></i></div><span class="r ${b?status(p):""}">${eur(v)}${b?" / "+eur(b):""}</span></div>`}).join("");
+  const P=new Set(per(k));
+  const xl=S.mov.filter(x=>x.s&&P.has(key(x))).sort((a,b)=>b.imp-a.imp);
+  const ent=Object.entries(s.e).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<div class="row"><span>${em(c)} ${esc(c)}</span><span></span><span class="r">${eur(v)}</span></div>`).join("");
+  const ultimi=S.mov.slice().sort((a,b)=>b.t-a.t||(b.mod||0)-(a.mod||0)).slice(0,5);
+  return`<div class="hero"><span class="note">${mlab(k)}${partial(k)?" (mese in corso)":""}</span>
+  <div class="big ${left<0?"bad":""}">${eur(left)}</div>
+  <span class="note">${sl?"rimasti dello stipendio di "+eur(sl):"rimasti rispetto alle entrate del mese (stipendio non inserito: aggiungilo nella sezione Budget)"}</span>
+  ${rib?`<div class="ribbon" role="img" aria-label="Ripartizione delle spese per categoria">${rib}</div><div class="leg">${leg}</div>`:""}</div>
+  <div class="kpis"><div class="kpi"><span class="note">Entrate</span><b>${eur(s.ti)}</b></div><div class="kpi"><span class="note">Uscite</span><b>${eur(s.tu)}</b>${s.xt?`<span class="note">di cui ${eur(s.xt)} straordinarie</span>`:""}</div>
+  <div class="kpi"><span class="note">Risparmio</span><b class="${s.ti-s.tu<0?"bad":""}">${eur(s.ti-s.tu)}</b><span class="note">${s.ti?Math.round((s.ti-s.tu)/s.ti*100)+"% delle entrate":""}</span></div>
+  <div class="kpi"><span class="note">Budget usato</span><b>${B?Math.round(s.tn/B*100)+"%":"–"}</b><span class="note">${B?eur(s.tn)+" su "+eur(B):"imposta i budget nella sezione Budget"}</span></div>${proj}</div>
+  <h2>Ultimi movimenti</h2>${lista(ultimi)}<p style="text-align:center"><button type="button" data-tab="mov">Vedi tutti</button></p>
+  <h2>Spese rispetto al budget</h2>${righe||'<p class="note">Nessuna spesa in questo periodo.</p>'}
+  ${xl.length?`<h2>⭐ Spese straordinarie (escluse dal budget)</h2><p class="note">Totale ${eur(s.xt)}: contano nel “quanto ti resta” ma non in budget, medie e consigli.</p>${lista(xl)}`:""}
+  <h2>Entrate</h2>${ent||'<p class="note">Nessuna entrata in questo periodo.</p>'}`;
+}
+
+/* ---- Movimenti ---- */
+function movFilter(){
+  const f=S.f,q=f.q.trim().toLowerCase();
+  return S.mov.filter(x=>(!q||((x.desc||"")+" "+x.cat+" "+(x.note||"")).toLowerCase().includes(q))&&(!f.tipo||(f.tipo==="S"?!!x.s:(f.tipo==="E")===(x.tipo==="Entrata")))&&(!f.cat||x.cat===f.cat)&&(!f.mese||key(x)===+f.mese))
+    .sort((a,b)=>b.t-a.t||(b.mod||0)-(a.mod||0));
+}
+function movOut(){
+  const a=movFilter(),f=S.f,e=sum(a.filter(x=>x.tipo==="Entrata").map(x=>x.imp)),u=sum(a.filter(x=>x.tipo!=="Entrata").map(x=>x.imp));
+  const gr=[];
+  for(const x of a.slice(0,f.n)){const l=x.d.toLocaleDateString("it-IT",{timeZone:"UTC",weekday:"long",day:"numeric",month:"long",year:"numeric"});if(!gr.length||gr[gr.length-1].l!==l)gr.push({l,a:[]});gr[gr.length-1].a.push(x)}
+  return`<p class="note">${a.length} movimenti · entrate <b class="ok">${eur(e)}</b> · uscite <b>${eur(u)}</b> · saldo <b class="${e-u<0?"bad":""}">${eur(e-u)}</b></p>
+  ${gr.map(g=>`<div class="giorno">${g.l}</div>${lista(g.a)}`).join("")||'<p class="note">Nessun movimento con questi filtri.</p>'}
+  ${a.length>f.n?`<p style="text-align:center"><button type="button" data-azione="altri">Mostra altri ${Math.min(60,a.length-f.n)}</button></p>`:""}`;
+}
+function movTab(){
+  if(!S.mov.length)return benvenuto();
+  const f=S.f,cs=[...new Set(S.mov.map(x=>x.cat))].sort((a,b)=>a.localeCompare(b,"it"));
+  return`<div class="filtri"><input type="search" data-f="q" placeholder="🔍 Cerca descrizione, categoria o note" value="${esc(f.q)}" aria-label="Cerca">
+  <div class="ctl"><select data-f="tipo" aria-label="Tipo"><option value="">Tutti</option><option value="E" ${f.tipo==="E"?"selected":""}>Entrate</option><option value="U" ${f.tipo==="U"?"selected":""}>Uscite</option><option value="S" ${f.tipo==="S"?"selected":""}>Straordinarie ⭐</option></select>
+  <select data-f="cat" aria-label="Categoria"><option value="">Tutte le categorie</option>${cs.map(c=>`<option value="${esc(c)}" ${f.cat===c?"selected":""}>${em(c)} ${esc(c)}</option>`).join("")}</select>
+  <select data-f="mese" aria-label="Mese"><option value="">Tutti i mesi</option>${S.keys.slice().reverse().map(k=>`<option value="${k}" ${String(k)===f.mese?"selected":""}>${mlab(k)}</option>`).join("")}</select></div></div>
+  <div id="mo">${movOut()}</div>`;
+}
+
+/* ---- Budget ---- */
+function budTot(){
+  const t=expCats().reduce((a,c)=>a+bud(c),0),sl=salary(S.month==="L12"?S.lastKey:S.month);
+  return`<span class="note">Budget mensile totale</span><div class="big">${eur(t)}</div><span class="note">${sl?`Stipendio ${eur(sl)}: il budget ne occupa il ${Math.round(t/sl*100)}% e lascia ${eur(sl-t)} di margine.`:"Inserisci lo stipendio qui sotto per vedere il margine."}</span>`;
+}
+function budTab(){
+  const k=S.month,s=sums(k),h=hist(),cs=expCats().sort((a,b)=>(S.border.indexOf(a)+1||999)-(S.border.indexOf(b)+1||999));
+  const righe=cs.map(c=>{const b=bud(c)*W(k),v=s.o[c]||0,p=b?v/b:0,prop=Math.round((h.a[c]||0)/5)*5;
+    return`<div class="bvoce"><div><div class="t">${em(c)} ${esc(c)}</div><div class="s"><span class="${b?status(p):""}">${eur(v)} spesi${b?" su "+eur(b):""}</span> · media ${eur(h.a[c]||0)}</div></div>
+    <input type="text" inputmode="decimal" data-bud="${esc(c)}" data-p="${prop}" value="${bud(c)?numIt(bud(c)):""}" placeholder="${prop?numIt(prop):"–"}" aria-label="Budget mensile ${esc(c)}">
+    <div class="bar"><i style="width:${b?Math.min(p,1)*100:0}%;background:${coloreStato(p)}"></i></div></div>`}).join("");
+  const stip=S.sal.slice().reverse().map(x=>`<div class="voce" style="cursor:default"><span class="em" aria-hidden="true">💼</span><span><span class="t">${eur(x.v)} al mese</span><span class="s">dal ${mlab(new Date(x.t).getUTCFullYear()*12+new Date(x.t).getUTCMonth())}</span></span><button type="button" data-del-sal="${esc(x.id)}" aria-label="Elimina stipendio">🗑️</button></div>`).join("");
+  const m=new Date(oggiUTC());
+  return`<div class="hero" id="budtot">${budTot()}</div>
+  <p class="note">Spese di ${mlab(k)} rispetto al budget. La media è calcolata sugli ultimi ${h.n} mesi completi. Tocca un importo per cambiarlo.</p>
+  <div class="ctl" style="margin:10px 0"><button type="button" data-azione="proposte">Usa le medie come budget</button></div>
+  <div class="lista">${righe||'<p class="note" style="padding:12px">Nessuna categoria di spesa.</p>'}</div>
+  <h2>Stipendio netto</h2><p class="note">Serve per calcolare quanto ti resta e il margine del budget. Se cambia, aggiungi il nuovo importo dal mese in cui cambia.</p>
+  ${stip?`<div class="lista">${stip}</div>`:""}
+  <div class="ctl" style="margin-top:10px"><input type="month" id="salMese" value="${m.getUTCFullYear()}-${String(m.getUTCMonth()+1).padStart(2,"0")}" aria-label="Dal mese"><input type="text" inputmode="decimal" id="salImp" placeholder="Importo €" style="width:120px" aria-label="Stipendio netto mensile"><button type="button" data-azione="aggSal">Aggiungi</button></div>`;
+}
+
+/* ---- Trend ---- */
+function trd(){
+  const ks=S.keys.filter(k=>k<=S.lastKey).slice(-12),D2=ks.map(k=>({k,s:sums(k)})),mx=Math.max(...D2.map(d=>Math.max(d.s.ti,d.s.tu)),1);
+  const bars=D2.map((d,i)=>{const x=36+i*58,hi=d.s.ti/mx*170,hu=d.s.tu/mx*170,o=partial(d.k)?.5:1;
+    return`<g opacity="${o}"><rect x="${x}" y="${190-hi}" width="20" height="${hi}" rx="3" fill="var(--s1)"><title>Entrate ${mlab(d.k)}: ${eur(d.s.ti)}</title></rect><rect x="${x+22}" y="${190-hu}" width="20" height="${hu}" rx="3" fill="var(--s2)"><title>Uscite ${mlab(d.k)}: ${eur(d.s.tu)}</title></rect></g><text x="${x+21}" y="208" text-anchor="middle" font-size="11">${mlab(d.k,{month:"short"})}</text>`}).join("");
+  const cs=expCats(),all=D2.map(d=>d.s.o);let m2=1;all.forEach(o=>{for(const c in o)m2=Math.max(m2,o[c])});
+  const heat=cs.map(c=>`<tr><td>${em(c)} ${esc(c)}</td>${all.map(o=>`<td style="background:color-mix(in srgb,var(--s1) ${Math.round((o[c]||0)/m2*55)}%,transparent)">${o[c]?Math.round(o[c]):""}</td>`).join("")}</tr>`).join("");
+  return`<h2 style="margin-top:0">Entrate e uscite per mese</h2><p class="note"><span style="color:var(--s1)">■</span> entrate &nbsp; <span style="color:var(--s2)">■</span> uscite${partial(S.lastKey)?" · il mese in corso è più chiaro":""}</p>
+  <div class="scroll"><svg viewBox="0 0 ${ks.length*58+40} 216" style="min-width:${ks.length*58+40}px;width:100%" role="img" aria-label="Grafico di entrate e uscite per mese">${bars}</svg></div>
+  <h2>Spese per categoria e mese (€)</h2><div class="scroll"><table><thead><tr><th>Categoria</th>${ks.map(k=>`<th>${mlab(k,{month:"short"})}</th>`).join("")}</tr></thead><tbody>${heat}</tbody></table></div>`;
+}
+
+/* ---- Ricorrenti ---- */
+function recur(){
+  const g={};
+  for(const x of S.mov){if(x.tipo==="Entrata"||x.s||!x.desc)continue;const n=x.desc.trim().toLowerCase();(g[n]=g[n]||{d:x.desc.trim(),cat:x.cat,ms:new Set(),v:[]}).ms.add(key(x));g[n].v.push(x.imp)}
+  return Object.values(g).filter(r=>{if(r.ms.size<3)return false;const a=sum(r.v)/r.v.length;r.m=sum(r.v)/r.ms.size;return Math.max(...r.v)-Math.min(...r.v)<=a*.35}).sort((a,b)=>b.m-a.m);
+}
+function ricorrenti(){
+  const R=recur(),tm=sum(R.map(r=>r.m));
+  const rows=R.map(r=>`<tr><td>${em(r.cat)} ${esc(r.d)}</td><td>${r.ms.size}</td><td>${eur2(r.m)}</td><td>${eur(r.m*12)}</td></tr>`).join("");
+  return`<p class="note">Voci con la stessa descrizione in almeno 3 mesi e importo simile. Il costo annuo è la stima mensile per 12.</p>
+  <div class="kpis"><div class="kpi"><span class="note">Costo fisso al mese</span><b>${eur(tm)}</b></div><div class="kpi"><span class="note">Costo fisso all’anno</span><b>${eur(tm*12)}</b></div><div class="kpi"><span class="note">Voci trovate</span><b>${R.length}</b></div></div>
+  <div class="scroll"><table><thead><tr><th>Voce</th><th>Mesi</th><th>Al mese</th><th>All’anno</th></tr></thead><tbody>${rows||'<tr><td colspan="4" class="note">Nessuna voce ricorrente trovata.</td></tr>'}</tbody></table></div>`;
+}
+
+/* ---- Consigli ---- */
+function consigli(){
+  const k=S.month,s=sums(k),h=hist(),T=[],p=partial(k),f=p?S.last.getUTCDate()/dim(k):1,sl=salary(k)||s.ti;
+  for(const c in s.o){const ex=(h.a[c]||0)*(FIX.has(c)?(p?0:1):f);if(k!=="L12"&&ex>0&&s.o[c]>ex*1.3&&s.o[c]-ex>30)T.push(["⚠️",`${em(c)} ${esc(c)}: ${eur(s.o[c])}, circa ${Math.round((s.o[c]/ex-1)*100)}% sopra il tuo ritmo abituale (${eur(ex)}).`])}
+  for(const c of expCats()){const b=bud(c)*W(k);if(b&&(s.o[c]||0)>b)T.push(["🚨",`${em(c)} ${esc(c)}: hai superato il budget di ${eur(s.o[c]-b)}.`])}
+  let nd=0,ds=0;for(const c in s.o)S.cats[c]&&S.cats[c].g==="Discrezionale"?ds+=s.o[c]:nd+=s.o[c];
+  if(sl&&!p){
+    if(nd/sl>.5)T.push(["🏠",`Le spese indispensabili sono il ${Math.round(nd/sl*100)}% dello stipendio (la regola 50/30/20 indica il 50%).`]);
+    if(ds/sl>.3)T.push(["🎈",`Le spese discrezionali sono il ${Math.round(ds/sl*100)}% dello stipendio (obiettivo indicativo: 30%).`]);
+    const sv=(sl-s.tu)/sl;T.push(sv<.2?["💰",`Hai messo da parte il ${Math.round(sv*100)}% dello stipendio: l’obiettivo indicativo è il 20%.`]:["🎉",`Ottimo: hai messo da parte il ${Math.round(sv*100)}% dello stipendio.`]);
+    const lo=expCats().filter(c=>bud(c)>=100&&(s.o[c]||0)<bud(c)*W(k)*.6);if(lo.length)T.push(["✅",`Sotto budget di almeno il 40%: ${lo.map(c=>em(c)+" "+esc(c)).join(", ")}.`]);
+  }
+  const sub=sum(recur().filter(r=>S.cats[r.cat]&&S.cats[r.cat].g==="Discrezionale").map(r=>r.m*12));
+  if(sub>0)T.push(["🔁",`Le spese ricorrenti discrezionali (abbonamenti e simili) valgono circa ${eur(sub)} all’anno: vale la pena controllarle.`]);
+  if(!expCats().some(c=>bud(c)))T.push(["🎯","Non hai ancora impostato dei budget: parti dalle medie nella sezione Budget."]);
+  const P=new Set(per(k));
+  const ms=S.mov.filter(x=>P.has(key(x))&&x.tipo!=="Entrata"&&!x.s).sort((a,b)=>b.imp-a.imp);
+  const an=ms.filter(x=>{const v=S.mov.filter(y=>y.cat===x.cat&&y.tipo!=="Entrata"&&!y.s&&y!==x).map(y=>y.imp);if(v.length<6)return false;const m=sum(v)/v.length,sd=Math.sqrt(sum(v.map(y=>(y-m)**2))/v.length);return x.imp>=30&&sd>0&&(x.imp-m)/sd>2.5});
+  return`<h2 style="margin-top:0">Consigli per ${k==="L12"?"gli ultimi 12 mesi":mlab(k)}</h2>${T.map(t=>`<div class="row" style="grid-template-columns:34px 1fr"><span style="font-size:22px" aria-hidden="true">${t[0]}</span><span>${t[1]}</span></div>`).join("")||'<p class="note">Nessun consiglio per questo mese: tutto nella norma.</p>'}
+  <h2>Spese insolite</h2><p class="note">Importi molto più alti del solito per la loro categoria.</p>${lista(an)||'<p class="note">Nessuna spesa insolita.</p>'}
+  <h2>Le 5 spese più alte</h2>${lista(ms.slice(0,5))||'<p class="note">Nessuna spesa.</p>'}
+  <p class="note" style="margin-top:20px">Indicazioni generali di analisi personale, non consulenza finanziaria.</p>`;
+}
+
+/* ---- What-if ---- */
+function base(){const ks=S.keys.filter(k=>k<=S.lastKey&&!partial(k)).slice(-12);return{h:hist(),sl:salary(S.lastKey)||sum(ks.map(k=>sums(k).ti))/(ks.length||1)}}
+function wres(){
+  const{h,sl}=base(),w=S.w;let a=0,b=0;
+  for(const c in h.a){a+=h.a[c];b+=h.a[c]*(1+(w[c]||0)/100)}
+  const r0=sl-a,r1=sl*(1+(w.__sal||0)/100)-b,cl=r1<r0?"bad":"ok";
+  return`<div class="kpi"><span class="note">Risparmio mensile oggi</span><b>${eur(r0)}</b></div><div class="kpi"><span class="note">Con lo scenario</span><b class="${cl}">${eur(r1)}</b></div><div class="kpi"><span class="note">Differenza in un anno</span><b class="${cl}">${eur((r1-r0)*12)}</b></div>`;
+}
+function whatif(){
+  const{h,sl}=base(),w=S.w,cs=Object.keys(h.a).sort((a,b)=>h.a[b]-h.a[a]);
+  const rows=cs.map(c=>`<div class="row"><span>${em(c)} ${esc(c)}</span><input type="range" min="-50" max="50" step="5" value="${w[c]||0}" data-w="${esc(c)}" aria-label="Variazione ${esc(c)}"><span class="r">${(w[c]||0)>0?"+":""}${w[c]||0}% · ${eur(h.a[c]*(1+(w[c]||0)/100))}</span></div>`).join("");
+  return`<p class="note">Simulazione su uno stipendio di ${eur(sl)} e sulla media delle spese degli ultimi ${h.n} mesi completi. Sposta i cursori: verso sinistra spendi meno, verso destra di più.</p>
+  <div class="kpis" id="wr">${wres()}</div>
+  <div class="row"><span>💼 Stipendio</span><input type="range" min="-30" max="30" step="5" value="${w.__sal||0}" data-w="__sal" aria-label="Variazione stipendio"><span class="r">${(w.__sal||0)>0?"+":""}${w.__sal||0}%</span></div>${rows}`;
+}
+
+/* ---- Controlli ---- */
+function controlli(){
+  const td=oggiUTC()+864e5,seen={},dup=[];
+  for(const x of S.mov){const q=x.t+"|"+x.desc+"|"+x.imp+"|"+x.tipo;if(seen[q])dup.push(x);seen[q]=1}
+  const nos=S.keys.filter(k=>k<S.lastKey&&!S.mov.some(x=>key(x)===k&&x.cat==="Stipendio"));
+  const nob=expCats().filter(c=>!bud(c));
+  const Dsc={"Categorie che non esistono più":"Movimenti con una categoria eliminata (o mai creata): toccali per sceglierne una valida.","Tipo non coerente con la categoria":"Il tipo del movimento (Entrata o Uscita) non corrisponde al gruppo della categoria: per esempio un’entrata registrata in una categoria di spesa. Falsa i totali: tocca il movimento per correggerlo.","Importi a zero o negativi":"Gli importi vanno scritti positivi: ci pensa il tipo (Entrata o Uscita) a dare il segno.","Date nel futuro":"Movimenti con una data successiva a oggi.","Possibili duplicati (stessa data, voce e importo)":"Movimenti identici per data, descrizione, tipo e importo: potrebbero essere stati inseriti due volte (oppure essere acquisti ripetuti davvero).","Mesi passati senza la voce Stipendio":"Mesi senza alcun movimento nella categoria Stipendio.","Categorie senza budget":"Categorie di spesa senza un budget: non compaiono nel confronto con il budget.","Stipendio non inserito":"Senza stipendio non si può confrontare il budget con quanto guadagni: aggiungilo nella sezione Budget."};
+  const sottoT=x=>`${dstr(x)} · è un’${x.tipo==="Entrata"?"entrata":"uscita"}, ma «${esc(x.cat)}» è una categoria di ${S.cats[x.cat].g==="Entrata"?"entrata":"spesa"}`;
+  const K=[
+   ["Categorie che non esistono più",S.mov.filter(x=>!S.cats[x.cat]),null],
+   ["Tipo non coerente con la categoria",S.mov.filter(x=>S.cats[x.cat]&&(x.tipo==="Entrata")!==(S.cats[x.cat].g==="Entrata")),sottoT],
+   ["Importi a zero o negativi",S.mov.filter(x=>x.imp<=0),null],
+   ["Date nel futuro",S.mov.filter(x=>x.t>td),null],
+   ["Possibili duplicati (stessa data, voce e importo)",dup,null],
+   ["Mesi passati senza la voce Stipendio",nos.map(k=>mlab(k)),"testo"],
+   ["Categorie senza budget",nob.map(c=>em(c)+" "+c),"testo"],
+   ["Stipendio non inserito",S.sal.length?[]:["Aggiungi lo stipendio netto nella sezione Budget."],"testo"]];
+  return`<p class="note">Controlli sui dati. Tocca un movimento per correggerlo.</p>`+K.map(([t,a,f])=>`<h2>${a.length?"⚠️":"✅"} ${t}${a.length?" ("+a.length+")":""}</h2><p class="note">${Dsc[t]||""}</p>`+(a.length?(f==="testo"?`<p class="note">${a.map(esc).join(" · ")}</p>`:lista(a.slice(0,8),f)+(a.length>8?`<p class="note">…e altri ${a.length-8}</p>`:"")):"")).join("");
+}
+
+/* ---- Impostazioni ---- */
+function impostazioni(){
+  const cats=S.border.map(c=>`<button type="button" class="voce" data-cat="${esc(c)}"><span class="em" aria-hidden="true">${em(c)}</span><span><span class="t">${esc(c)}</span><span class="s">${esc(S.cats[c].g)}${bud(c)?" · budget "+eur(bud(c)):""}</span></span><span class="v note">›</span></button>`).join("");
+  return`<h2 style="margin-top:0">☁️ Sincronizzazione con OneDrive</h2><div class="hero" id="syncBox">${syncHtml()}</div>
+  <h2>🏷️ Categorie</h2><div class="lista">${cats}</div>
+  <p><button type="button" data-azione="nuovaCat">＋ Nuova categoria</button></p>
+  <h2>📁 Dati</h2>
+  <p class="note">Importa il tuo <b>SpesePersonali.xlsx</b> (fogli Movimenti, Categorie, Budget) oppure esporta tutto in un Excel con la stessa struttura, da aprire anche con la Dashboard finanziaria.</p>
+  <div class="ctl"><label class="btn" for="fileImp">📂 Importa Excel</label><button type="button" data-azione="esporta">⬇️ Esporta Excel</button></div>
+  <p class="ctl" style="margin-top:14px"><button type="button" class="pericolo" data-azione="cancellaTutto">Cancella tutti i dati</button></p>
+  <h2>🎨 Aspetto</h2>
+  <div class="seg" role="group" aria-label="Tema">${TEMI.map(t=>`<button type="button" data-tema="${t}" aria-pressed="${tema===t}">${NOMI_TEMA[t]}</button>`).join("")}</div>
+  <p class="note" style="margin-top:24px">Versione ${VERSIONE}. I dati sono salvati in questo dispositivo${MS&&MS.getActiveAccount()&&CHIAVE?" e, cifrati, nel tuo OneDrive":""}. Analisi personali, non consulenza finanziaria.</p>`;
+}
+
+/* ---------------- disegno della pagina ---------------- */
+const SOTTO=[["trd","Trend",trd],["ric","Ricorrenti",ricorrenti],["con","Consigli",consigli],["wif","What-if",whatif],["chk","Controlli",controlli],["imp","Impostazioni",impostazioni]];
+function render(){
+  const a=$("#app");let html;
+  if(S.tab==="home")html=home();
+  else if(S.tab==="mov")html=movTab();
+  else if(S.tab==="bud")html=budTab();
+  else{
+    const v=SOTTO.find(x=>x[0]===S.sub)||SOTTO[0];
+    html=`<div class="sottoschede" role="group" aria-label="Altre sezioni">${SOTTO.map(([k,t])=>`<button type="button" data-sub="${k}" aria-pressed="${k===v[0]}">${t}</button>`).join("")}</div>`
+      +(S.mov.length||v[0]==="imp"?v[2]():benvenuto());
+  }
+  a.innerHTML=html;
+  const conMese=S.mov.length&&(S.tab==="home"||S.tab==="bud"||(S.tab==="altro"&&S.sub==="con"));
+  const sel=$("#mese");sel.hidden=!conMese;
+  if(conMese)sel.innerHTML=`<option value="L12" ${S.month==="L12"?"selected":""}>Ultimi 12 mesi</option>`+S.keys.slice().reverse().map(k=>`<option value="${k}" ${k===S.month?"selected":""}>${mlab(k)}</option>`).join("");
+  $$("nav.basso [data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab===S.tab));
+}
+function vaiA(tab,sub){S.tab=tab;if(sub)S.sub=sub;render();scrollTo(0,0)}
+
+/* =====================================================================
+   MODULO MOVIMENTO
+   ===================================================================== */
+let MF=null; // stato del modulo aperto: {id, tipo, cat}
+function catPer(tipo){
+  const ent=tipo==="Entrata",uso={},lim=oggiUTC()-180*864e5;
+  S.mov.forEach(x=>{if(x.t>=lim)uso[x.cat]=(uso[x.cat]||0)+1});
+  return S.border.filter(c=>(S.cats[c].g==="Entrata")===ent).sort((a,b)=>(uso[b]||0)-(uso[a]||0));
+}
+function aggiornaMF(){
+  $$("#dlgMov [data-tipo]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.tipo===MF.tipo));
+  const cs=catPer(MF.tipo);if(MF.cat&&!cs.includes(MF.cat))cs.unshift(MF.cat);
+  $("#mfCat").innerHTML=cs.map(c=>`<button type="button" data-chip="${esc(c)}" aria-pressed="${c===MF.cat}">${em(c)} ${esc(c)}</button>`).join("")+`<button type="button" data-azione="nuovaCatDaModulo">＋ Nuova</button>`;
+  $("#mfSRiga").hidden=MF.tipo==="Entrata";
+  const visti=new Set(),sugg=[];
+  for(const x of S.mov.slice().sort((a,b)=>b.t-a.t)){if(x.tipo!==MF.tipo||!x.desc)continue;const n=x.desc.trim().toLowerCase();if(visti.has(n))continue;visti.add(n);sugg.push(x.desc.trim());if(sugg.length>=150)break}
+  $("#mfSugg").innerHTML=sugg.map(d=>`<option value="${esc(d)}"></option>`).join("");
+}
+function apriMov(id){
+  const x=id?D.mov[id]:null;
+  MF={id:x?x.id:null,tipo:x?x.tipo:"Uscita",cat:x?x.cat:""};
+  $("#mfTitolo").textContent=x?"Modifica movimento":"Nuovo movimento";
+  $("#mfImp").value=x?numIt(x.imp):"";$("#mfDesc").value=x?x.desc||"":"";
+  $("#mfData").value=dataISO(x?x.t:oggiUTC());$("#mfNote").value=x?x.note||"":"";$("#mfS").checked=!!(x&&x.s);
+  $("#mfErr").textContent="";$("#mfElimina").hidden=!x;
+  aggiornaMF();apri($("#dlgMov"));
+  if(!x)setTimeout(()=>$("#mfImp").focus(),60);
+}
+function salvaMov(){
+  const imp=leggiImporto($("#mfImp").value),t=daISO($("#mfData").value),desc=$("#mfDesc").value.trim();
+  const err=!(imp>0)?"Scrivi un importo maggiore di zero (es. 12,50).":!MF.cat?"Scegli una categoria.":t===null?"Scegli una data valida.":"";
+  if(err){$("#mfErr").textContent=err;return}
+  const nuovo=!MF.id;
+  const rec={id:MF.id||nuovoId(),t,desc,tipo:MF.tipo,cat:MF.cat,imp:Math.round(imp*100)/100,note:$("#mfNote").value.trim(),s:MF.tipo!=="Entrata"&&$("#mfS").checked,mod:Date.now(),del:false};
+  D.mov[rec.id]=rec;chiudi($("#dlgMov"));modificato();
+  toast(nuovo?`Salvato: ${rec.tipo==="Entrata"?"+":"−"}${eur2(rec.imp)} in ${rec.cat}`:"Modifica salvata");
+}
+async function eliminaMov(){
+  const x=D.mov[MF.id];if(!x)return;
+  const sc=await chiedi("Eliminare il movimento?",`${x.desc||x.cat} · ${eur2(x.imp)} del ${new Date(x.t).toLocaleDateString("it-IT",{timeZone:"UTC"})}`,[["si","Elimina","pri"],["no","Annulla"]]);
+  if(sc!=="si")return;
+  const prima={...x};D.mov[x.id]={...x,del:true,mod:Date.now()};chiudi($("#dlgMov"));modificato();
+  toast("Movimento eliminato",{testo:"Annulla",fn:()=>{D.mov[prima.id]={...prima,mod:Date.now()};modificato()}},6000);
+}
+$("#mfSalva").addEventListener("click",salvaMov);
+$("#mfElimina").addEventListener("click",eliminaMov);
+$("#mfImp").addEventListener("keydown",e=>{if(e.key==="Enter")salvaMov()});
+// se scrivi una descrizione già usata, propone la categoria dell'ultima volta
+$("#mfDesc").addEventListener("change",()=>{
+  if(MF.cat)return;const n=$("#mfDesc").value.trim().toLowerCase();if(!n)return;
+  const x=S.mov.filter(y=>(y.desc||"").trim().toLowerCase()===n).sort((a,b)=>b.t-a.t)[0];
+  if(x&&S.cats[x.cat]){MF.cat=x.cat;MF.tipo=x.tipo;aggiornaMF()}
+});
+$("#dlgMov").addEventListener("click",e=>{
+  const t=e.target.closest("[data-tipo]");if(t){if(MF.tipo!==t.dataset.tipo){MF.tipo=t.dataset.tipo;MF.cat=""}aggiornaMF();return}
+  const c=e.target.closest("[data-chip]");if(c){MF.cat=c.dataset.chip;aggiornaMF();$("#mfErr").textContent=""}
+});
+
+/* =====================================================================
+   MODULO CATEGORIA
+   ===================================================================== */
+let CF=null;
+function apriCat(id,perTipo){
+  const c=id?D.cat[id]:null;CF={id:c?c.id:null};
+  $("#cfTitolo").textContent=c?"Modifica categoria":"Nuova categoria";
+  $("#cfNome").value=c?c.id:"";$("#cfGruppo").value=c?c.g:(perTipo==="Entrata"?"Entrata":"Discrezionale");
+  $("#cfEmoji").value=c?c.e||"":"";$("#cfBud").value=c&&c.b?numIt(c.b):"";
+  $("#cfErr").textContent="";$("#cfElimina").hidden=!c;$("#cfBudRiga").hidden=$("#cfGruppo").value==="Entrata";
+  apri($("#dlgCat"));setTimeout(()=>$("#cfNome").focus(),60);
+}
+$("#cfGruppo").addEventListener("change",()=>{$("#cfBudRiga").hidden=$("#cfGruppo").value==="Entrata"});
+$("#cfSalva").addEventListener("click",()=>{
+  const nome=$("#cfNome").value.trim().replace(/\s+/g," "),g=$("#cfGruppo").value,e=$("#cfEmoji").value.trim();
+  const bt=$("#cfBud").value.trim(),b=bt?leggiImporto(bt):0;
+  const err=!nome?"Scrivi un nome.":(nome!==CF.id&&D.cat[nome]&&!D.cat[nome].del)?"Esiste già una categoria con questo nome.":!(b>=0)?"Budget non valido (es. 150).":"";
+  if(err){$("#cfErr").textContent=err;return}
+  const now=Date.now(),vecchia=CF.id?D.cat[CF.id]:null;
+  const ord=vecchia?vecchia.ord:Math.max(0,...Object.values(D.cat).map(c=>c.ord||0))+1;
+  if(vecchia&&nome!==CF.id){ // rinomina: sposta anche i movimenti
+    D.cat[CF.id]={...vecchia,del:true,mod:now};
+    for(const x of Object.values(D.mov))if(!x.del&&x.cat===CF.id)D.mov[x.id]={...x,cat:nome,mod:now};
+  }
+  D.cat[nome]={id:nome,g,e,b:g==="Entrata"?0:Math.round(b*100)/100,ord,mod:now,del:false};
+  chiudi($("#dlgCat"));modificato();
+  if($("#dlgMov").open&&MF){if(!CF.id||MF.cat===CF.id){MF.cat=nome;MF.tipo=g==="Entrata"?"Entrata":"Uscita"}aggiornaMF()}
+  toast(vecchia?"Categoria aggiornata":"Categoria creata");
+});
+$("#cfElimina").addEventListener("click",async()=>{
+  const id=CF.id,n=S.mov.filter(x=>x.cat===id).length;
+  if(n){await chiedi("Categoria in uso",`«${id}» è usata da ${n} movimenti. Per eliminarla, prima rinominala oppure sposta quei movimenti in un'altra categoria.`,[["ok","Ho capito"]]);return}
+  if(await chiedi("Eliminare la categoria?",`«${id}» non è usata da nessun movimento.`,[["si","Elimina","pri"],["no","Annulla"]])!=="si")return;
+  D.cat[id]={...D.cat[id],del:true,mod:Date.now()};chiudi($("#dlgCat"));modificato();toast("Categoria eliminata");
+});
+
+/* =====================================================================
+   IMPORT / EXPORT EXCEL (stessa struttura di SpesePersonali.xlsx)
+   ===================================================================== */
+// data da Excel: numero seriale, testo gg/mm/aaaa o aaaa-mm-gg → mezzanotte UTC
+function leggiData(v){
+  if(v==null||v==="")return null;
+  if(typeof v==="number"&&isFinite(v)){const d=new Date(Math.round((v-25569)*864e5));return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())}
+  if(v instanceof Date&&!isNaN(v))return Date.UTC(v.getFullYear(),v.getMonth(),v.getDate());
+  const s=String(v).trim();let m=/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})$/.exec(s);
+  if(m){const a=+m[3]<100?2000+ +m[3]:+m[3];return Date.UTC(a,m[2]-1,+m[1])}
+  m=/^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s);if(m)return Date.UTC(+m[1],m[2]-1,+m[3]);
+  return null;
+}
+const leggiNum=v=>typeof v==="number"?v:leggiImporto(v);
+const normGruppo=g=>{const s=String(g||"").trim().toLowerCase();return s.startsWith("entr")?"Entrata":s.startsWith("indisp")?"Indispensabile":"Discrezionale"};
+function leggiExcel(wb){
+  const rows=n=>{const k=Object.keys(wb.Sheets).find(x=>x.trim().toLowerCase()===n.toLowerCase());return k?XLSX.utils.sheet_to_json(wb.Sheets[k],{header:1,raw:true,defval:null}):[]};
+  const R=rows("Movimenti");if(!R.length)throw new Error("manca il foglio Movimenti");
+  const H=(R[0]||[]).map(v=>String(v||"").trim().toLowerCase());
+  const col=(nome,def)=>{const i=H.findIndex(h=>h.startsWith(nome));return i>=0?i:def};
+  const cD=col("data",0),cDe=col("descr",1),cT=col("tipo",2),cC=col("categ",3),cI=col("importo",4),cN=col("note",5),cS=col("straord",-1);
+  const mov=[];let scartate=0;
+  for(const r of R.slice(1)){
+    if(!r||r.every(v=>v==null||v===""))continue;
+    const t=leggiData(r[cD]),imp=leggiNum(r[cI]),cat=String(r[cC]??"").trim();
+    if(t===null||!isFinite(imp)||r[cI]==null||!cat){scartate++;continue}
+    const tipo=/^entrat/i.test(String(r[cT]||"").trim())?"Entrata":"Uscita";
+    mov.push({t,desc:String(r[cDe]??"").trim(),tipo,cat,imp,note:String(r[cN]??"").trim(),s:cS>=0&&tipo!=="Entrata"&&/^(s|sì|si|x|1|vero|true|y|yes)$/i.test(String(r[cS]??"").trim())});
+  }
+  const cats={},ordine=[];
+  for(const r of rows("Categorie").slice(1)){const n=String(r[0]??"").trim();if(!n)continue;cats[n]={g:normGruppo(r[1]),e:typeof r[2]==="string"&&r[2].length<9?r[2].trim():""};ordine.push(n)}
+  const bs=rows("Budget"),h=bs.findIndex(r=>String(r[0]??"").trim()==="Categoria"),sal=[],bd={};
+  bs.forEach((r,i)=>{
+    if(h<0)return;
+    if(i<h&&r[0]!=null&&typeof leggiNum(r[1])==="number"&&isFinite(leggiNum(r[1]))){const t=leggiData(r[0]);if(t!==null)sal.push({t,v:leggiNum(r[1])})}
+    if(i>h&&r[0]){const n=String(r[0]).trim();if(!ordine.includes(n))ordine.push(n);if(!cats[n])cats[n]={g:r[1]?normGruppo(r[1]):"Discrezionale",e:""};const b=leggiNum(r[2]);if(isFinite(b)&&r[2]!=null)bd[n]=b}
+  });
+  // categorie usate nei movimenti ma assenti dal foglio Categorie: le creo
+  const nuove=[];
+  for(const x of mov)if(!cats[x.cat]){cats[x.cat]={g:x.tipo==="Entrata"?"Entrata":"Discrezionale",e:""};ordine.push(x.cat);nuove.push(x.cat)}
+  return{mov,cats,ordine,bud:bd,sal,scartate,nuove};
+}
+async function importaExcel(file){
+  if(!file)return;let d;
+  try{d=leggiExcel(XLSX.read(await file.arrayBuffer(),{type:"array"}))}
+  catch(e){toast("Non riesco a leggere il file: serve un Excel con il foglio Movimenti");return}
+  finally{$("#fileImp").value=""}
+  if(!d.mov.length){toast("Nel file non trovo movimenti validi (servono data, importo e categoria)");return}
+  const info=`Nel file: ${d.mov.length} movimenti, ${Object.keys(d.cats).length} categorie, ${d.sal.length} stipendi.`
+    +(d.scartate?`\n${d.scartate} righe ignorate perché senza data, importo o categoria.`:"")
+    +(d.nuove.length?`\nCategorie create perché assenti dal foglio Categorie: ${d.nuove.join(", ")}.`:"");
+  const ci=S.mov.length;
+  const sc=ci?await chiedi("Importa Excel",info+`\n\nNell'app ci sono già ${ci} movimenti. Vuoi sostituirli con quelli del file, oppure aggiungere solo i movimenti che mancano?`,[["sost","Sostituisci tutto"],["agg","Aggiungi solo i nuovi",""],["no","Annulla",""]])
+    :await chiedi("Importa Excel",info,[["sost","Importa"],["no","Annulla"]]);
+  if(!sc||sc==="no")return;
+  const now=Date.now();let aggiunti=0;
+  if(sc==="sost"){for(const c of COLL)for(const id in D[c])if(!D[c][id].del)D[c][id]={...D[c][id],del:true,mod:now}}
+  d.ordine.forEach((n,i)=>{const es=D.cat[n]&&!D.cat[n].del;if(sc==="agg"&&es)return;
+    D.cat[n]={id:n,g:d.cats[n].g,e:d.cats[n].e,b:d.cats[n].g==="Entrata"?0:(d.bud[n]||0),ord:sc==="sost"?i:Math.max(0,...Object.values(D.cat).map(c=>c.ord||0))+1,mod:now,del:false}});
+  // in "aggiungi" salto i movimenti già presenti (stessa data, descrizione, tipo, categoria e importo)
+  const firma=x=>[x.t,x.desc.toLowerCase(),x.tipo,x.cat,Math.round(x.imp*100)].join("|"),conta={};
+  if(sc==="agg")S.mov.forEach(x=>{const f=firma({...x,desc:x.desc||""});conta[f]=(conta[f]||0)+1});
+  for(const x of d.mov){const f=firma(x);if(conta[f]){conta[f]--;continue}const id=nuovoId();D.mov[id]={id,...x,mod:now,del:false};aggiunti++}
+  const salEs=new Set(S.sal.map(s=>s.t));
+  for(const s of d.sal){if(sc==="agg"&&salEs.has(s.t))continue;const id=nuovoId();D.sal[id]={id,t:s.t,v:s.v,mod:now,del:false}}
+  S.month=null;modificato();vaiA("home");
+  toast(sc==="sost"?`Importati ${aggiunti} movimenti`:`Aggiunti ${aggiunti} movimenti nuovi`);
+}
+function esportaExcel(){
+  const ser=t=>t/864e5+25569;
+  const fmtDate=(ws,righe)=>{for(let r=1;r<righe;r++){const c=ws[XLSX.utils.encode_cell({r,c:0})];if(c&&typeof c.v==="number")c.z="dd/mm/yyyy"}};
+  const mov=S.mov.slice().sort((a,b)=>a.t-b.t);
+  const A=[["Data","Descrizione","Tipo","Categoria","Importo (€)","Note","Straordinaria"],...mov.map(x=>[ser(x.t),x.desc||"",x.tipo,x.cat,x.imp,x.note||"",x.s?"Sì":""])];
+  const ws1=XLSX.utils.aoa_to_sheet(A);fmtDate(ws1,A.length);ws1["!cols"]=[{wch:11},{wch:30},{wch:9},{wch:24},{wch:12},{wch:24},{wch:13}];
+  const conEmoji=S.border.some(c=>S.cats[c].e);
+  const C=[["Categoria","Gruppo"].concat(conEmoji?["Emoji"]:[]),...S.border.map(c=>[c,S.cats[c].g].concat(conEmoji?[S.cats[c].e||""]:[]))];
+  const ws2=XLSX.utils.aoa_to_sheet(C);ws2["!cols"]=[{wch:26},{wch:16},{wch:8}];
+  const B=[["Dal mese","Stipendio netto"],...S.sal.map(s=>[ser(s.t),s.v]),[],[],["Categoria","Gruppo","Budget mensile (€)"],...S.border.filter(c=>S.cats[c].g!=="Entrata").map(c=>[c,S.cats[c].g,bud(c)||null])];
+  const ws3=XLSX.utils.aoa_to_sheet(B);fmtDate(ws3,S.sal.length+1);ws3["!cols"]=[{wch:26},{wch:16},{wch:18}];
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws1,"Movimenti");XLSX.utils.book_append_sheet(wb,ws2,"Categorie");XLSX.utils.book_append_sheet(wb,ws3,"Budget");
+  XLSX.writeFile(wb,`SpesePersonali ${dataISO(oggiUTC())}.xlsx`);
+  toast("Excel esportato nei Download");
+}
+
+/* =====================================================================
+   SINCRONIZZAZIONE CON ONEDRIVE (file cifrato)
+   ===================================================================== */
+const SCOPES=["Files.ReadWrite.AppFolder"];
+const FILE_URL="https://graph.microsoft.com/v1.0/me/drive/special/approot:/finanza.dat";
+const ITERAZIONI=600000; // PBKDF2: rende lento indovinare la password
+let MS=null;             // collegamento all'account Microsoft (libreria MSAL)
+let CHIAVE=null;         // chiave di cifratura (non esportabile) ricavata dalla password
+let SY={etag:null,ultima:null,sporco:false,salt:null}; // stato della sincronizzazione, salvato in IndexedDB
+let STATO="locale",ERRORE="";
+let inCorso=false,ancora=false,timerSync=null,ultimoTentativo=0;
+const clientId=()=>(localStorage.getItem("app-client-id")||CLIENT_ID_PREDEFINITO).trim();
+const urlBase=()=>location.origin+location.pathname.replace(/index\.html$/,"");
+const collegato=()=>!!(MS&&MS.getActiveAccount());
+class ErrSync extends Error{constructor(codice,msg){super(msg||codice);this.codice=codice}}
+
+/* --- cifratura (Web Crypto, tutto nel browser) --- */
+const te=new TextEncoder(),td=new TextDecoder();
+function a64(u){let s="";for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)}
+function da64(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+async function derivaChiave(pw,salt,iter=ITERAZIONI){
+  const base=await crypto.subtle.importKey("raw",te.encode(pw),"PBKDF2",false,["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:iter,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+}
+async function cifra(obj){
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const c=await crypto.subtle.encrypt({name:"AES-GCM",iv},CHIAVE,te.encode(JSON.stringify(obj)));
+  return JSON.stringify({formato:"finanza-app",v:1,salt:SY.salt,iter:ITERAZIONI,iv:a64(iv),dati:a64(new Uint8Array(c))});
+}
+function leggiBusta(testo){let f;try{f=JSON.parse(testo)}catch(e){f=null}if(!f||f.formato!=="finanza-app")throw new ErrSync("formato","Il file su OneDrive non è un file di questa app");return f}
+async function decifraCon(f,chiave){const p=await crypto.subtle.decrypt({name:"AES-GCM",iv:da64(f.iv)},chiave,da64(f.dati));return JSON.parse(td.decode(p))}
+async function decifra(testo){
+  const f=leggiBusta(testo);
+  if(!CHIAVE||f.salt!==SY.salt)throw new ErrSync("password");
+  try{return await decifraCon(f,CHIAVE)}catch(e){throw new ErrSync("password")}
+}
+
+/* --- unione dei dati di due dispositivi: per ogni record vince la modifica più recente --- */
+function unisci(R){
+  let localeVince=false;
+  for(const c of COLL){
+    const L=D[c],Rc=(R&&R[c])||{};
+    for(const id in Rc){const r=Rc[id],l=L[id];if(!l||(r.mod||0)>(l.mod||0))L[id]=r}
+    for(const id in L){const r=Rc[id];if(!r||(L[id].mod||0)>(r.mod||0))localeVince=true}
+  }
+  return localeVince;
+}
+
+/* --- account Microsoft --- */
+async function avviaMsal(){
+  if(!clientId()||typeof msal==="undefined"||!window.isSecureContext)return;
+  MS=new msal.PublicClientApplication({auth:{clientId:clientId(),authority:"https://login.microsoftonline.com/consumers",redirectUri:urlBase(),navigateToLoginRequestUrl:false},cache:{cacheLocation:"localStorage"}});
+  await MS.initialize();
+  const r=await MS.handleRedirectPromise();
+  if(r&&r.account){MS.setActiveAccount(r.account);toast("Accesso a OneDrive riuscito");if(!CHIAVE)setTimeout(impostaPassword,300)}
+  if(!MS.getActiveAccount()&&MS.getAllAccounts().length)MS.setActiveAccount(MS.getAllAccounts()[0]);
+}
+async function accedi(){
+  if(!MS)await avviaMsal();
+  if(!MS){toast("Inserisci prima l'ID applicazione");return}
+  await MS.loginRedirect({scopes:SCOPES,prompt:"select_account"});
+}
+async function token(){
+  const acc=MS&&MS.getActiveAccount();if(!acc)throw new ErrSync("login");
+  try{return(await MS.acquireTokenSilent({scopes:SCOPES,account:acc})).accessToken}
+  catch(e){if(e instanceof msal.InteractionRequiredAuthError)throw new ErrSync("login");throw new ErrSync("rete","Non riesco a contattare Microsoft")}
+}
+async function graph(url,opz={}){
+  let r;try{r=await fetch(url,opz)}catch(e){throw new ErrSync("rete","Connessione non disponibile")}
+  return r;
+}
+async function leggiMeta(tk){
+  const r=await graph(FILE_URL,{headers:{Authorization:"Bearer "+tk}});
+  if(r.status===404)return null;
+  if(r.status===401)throw new ErrSync("login");
+  if(!r.ok)throw new ErrSync("http",`OneDrive ha risposto con errore ${r.status}`);
+  return r.json();
+}
+async function scaricaFile(meta){
+  const r=await graph(meta["@microsoft.graph.downloadUrl"]);
+  if(!r.ok)throw new ErrSync("http",`Download non riuscito (${r.status})`);
+  return r.text();
+}
+// carica il file; null = qualcun altro l'ha cambiato nel frattempo (bisogna riunire e riprovare)
+async function caricaFile(tk,testo,etag){
+  const h={Authorization:"Bearer "+tk,"Content-Type":"application/octet-stream"};
+  let url=FILE_URL+":/content";
+  if(etag)h["If-Match"]=etag;else url+="?@microsoft.graph.conflictBehavior=fail";
+  const r=await graph(url,{method:"PUT",headers:h,body:testo});
+  if(r.status===412||r.status===409)return null;
+  if(r.status===401)throw new ErrSync("login");
+  if(!r.ok)throw new ErrSync("http",`Caricamento non riuscito (${r.status})`);
+  return r.json();
+}
+
+function programmaSync(ms=2000){clearTimeout(timerSync);if(collegato()&&CHIAVE)timerSync=setTimeout(sincronizza,ms)}
+async function sincronizza(){
+  if(!collegato()||!CHIAVE){aggiornaStato();return}
+  if(inCorso){ancora=true;return}
+  if(!navigator.onLine){impostaStato("offline");return}
+  inCorso=true;ultimoTentativo=Date.now();impostaStato("sync");
+  try{
+    for(let tentativo=0;tentativo<4;tentativo++){
+      const tk=await token(),meta=await leggiMeta(tk);
+      let daCaricare=SY.sporco||!meta;
+      if(meta&&meta.eTag!==SY.etag){
+        const R=await decifra(await scaricaFile(meta));
+        const lv=unisci(R);daCaricare=daCaricare||lv;
+        await DB.scrivi("dati",D);ricostruisci();rinfresca();
+      }
+      if(daCaricare){
+        const g=generazione,res=await caricaFile(tk,await cifra(D),meta?meta.eTag:null);
+        if(!res)continue; // conflitto: riprovo riunendo i dati
+        SY.etag=res.eTag;SY.sporco=generazione!==g;
+      }else{SY.etag=meta.eTag;SY.sporco=false}
+      SY.ultima=Date.now();await DB.scrivi("sync",SY);
+      impostaStato(SY.sporco?"attesa":"ok");
+      return;
+    }
+    throw new ErrSync("http","Troppi conflitti: riprovo tra poco");
+  }catch(e){
+    const c=e instanceof ErrSync?e.codice:"errore";
+    if(c==="password"){CHIAVE=null;DB.cancella("chiave").catch(()=>{});impostaStato("password")}
+    else if(c==="login")impostaStato("login");
+    else if(c==="rete")impostaStato("offline");
+    else{ERRORE=e.message||String(e);impostaStato("errore");console.warn("Sincronizzazione:",e)}
+  }finally{
+    inCorso=false;
+    if(ancora){ancora=false;programmaSync(500)}
+  }
+}
+// prima volta su questo dispositivo (o password cambiata altrove): chiede la password
+async function impostaPassword(){
+  try{
+    const tk=await token(),meta=await leggiMeta(tk);
+    if(meta){
+      const f=leggiBusta(await scaricaFile(meta));
+      const pw=await dialogoPassword("esistente",async p=>{
+        const k=await derivaChiave(p,da64(f.salt),f.iter||ITERAZIONI);
+        try{await decifraCon(f,k)}catch(e){return"Password errata. Riprova."}
+        CHIAVE=k;return null;
+      });
+      if(!pw)return;
+      if(!S.mov.length){D=vuoto()} // dispositivo nuovo e vuoto: prende i dati da OneDrive così come sono
+      SY.salt=f.salt;SY.etag=null;
+    }else{
+      const pw=await dialogoPassword("nuova");if(!pw)return;
+      const salt=crypto.getRandomValues(new Uint8Array(16));
+      CHIAVE=await derivaChiave(pw,salt);SY.salt=a64(salt);SY.etag=null;SY.sporco=true;
+    }
+    await DB.scrivi("chiave",CHIAVE);await DB.scrivi("sync",SY);
+    await sincronizza();
+    if(STATO==="ok")toast("Sincronizzazione attiva");
+  }catch(e){
+    const c=e instanceof ErrSync?e.codice:"";
+    toast(c==="login"?"Accedi di nuovo a OneDrive":c==="rete"?"Serve una connessione a internet":(e.message||"Errore"));
+    aggiornaStato();
+  }
+}
+async function cambiaPassword(dimenticata){
+  if(dimenticata){
+    const sc=await chiedi("Ricominciare con una nuova password?","Il file su OneDrive verrà SOSTITUITO con i dati di questo dispositivo, cifrati con una nuova password.\n\nGli altri dispositivi chiederanno la nuova password. Eventuali modifiche fatte altrove e non ancora arrivate qui andranno perse.",[["si","Sostituisci","pri"],["no","Annulla"]]);
+    if(sc!=="si")return;
+  }else{
+    await sincronizza();
+    if(STATO!=="ok"){toast("Prima serve una sincronizzazione riuscita");return}
+  }
+  const pw=await dialogoPassword("nuova");if(!pw)return;
+  try{
+    const salt=crypto.getRandomValues(new Uint8Array(16));
+    CHIAVE=await derivaChiave(pw,salt);SY.salt=a64(salt);
+    const tk=await token(),meta=await leggiMeta(tk);
+    SY.etag=meta?meta.eTag:null;SY.sporco=true;generazione++;
+    await DB.scrivi("chiave",CHIAVE);await DB.scrivi("sync",SY);
+    await sincronizza();
+    if(STATO==="ok")toast("Password cambiata: inseriscila anche sugli altri dispositivi");
+  }catch(e){toast(e.message||"Errore");aggiornaStato()}
+}
+async function scollega(){
+  if(await chiedi("Scollegare OneDrive?","I dati restano in questo dispositivo e nel tuo OneDrive; semplicemente smettono di sincronizzarsi finché non accedi di nuovo.",[["si","Scollega","pri"],["no","Annulla"]])!=="si")return;
+  try{await MS.clearCache()}catch(e){}
+  MS.setActiveAccount(null);CHIAVE=null;SY.etag=null;SY.salt=null;
+  await DB.cancella("chiave");await DB.scrivi("sync",SY);aggiornaStato();toast("OneDrive scollegato");
+}
+// finestra della password: "nuova" (due campi) o "esistente"; verifica() può restituire un messaggio d'errore
+function dialogoPassword(modo,verifica){
+  const d=$("#dlgPw"),nuova=modo==="nuova";
+  $("#pwTitolo").textContent=nuova?"Scegli una password":"Password della sincronizzazione";
+  $("#pwTesto").innerHTML=nuova?"Serve a cifrare i dati prima di inviarli a OneDrive: Microsoft vedrà solo un file illeggibile. <b>Se la dimentichi non è recuperabile</b> (i dati su questo dispositivo restano). Usa almeno 8 caratteri.":"Inserisci la password scelta per la sincronizzazione (quella usata sull'altro dispositivo).";
+  $("#pw2Riga").hidden=!nuova;$("#pw1").value="";$("#pw2").value="";$("#pwErr").textContent="";
+  $("#pw1").autocomplete=nuova?"new-password":"current-password";
+  return new Promise(ok=>{
+    let esito=null;
+    const conferma=async()=>{
+      const p=$("#pw1").value;
+      if(nuova){if(p.length<8){$("#pwErr").textContent="Almeno 8 caratteri.";return}if(p!==$("#pw2").value){$("#pwErr").textContent="Le due password non coincidono.";return}}
+      else if(!p){$("#pwErr").textContent="Scrivi la password.";return}
+      if(verifica){$("#pwOk").disabled=true;$("#pwErr").textContent="Verifica in corso…";const e=await verifica(p);$("#pwOk").disabled=false;if(e){$("#pwErr").textContent=e;return}}
+      esito=p;chiudi(d);
+    };
+    $("#pwOk").onclick=conferma;$("#pw1").onkeydown=$("#pw2").onkeydown=e=>{if(e.key==="Enter")conferma()};
+    d.addEventListener("close",()=>ok(esito),{once:true});
+    apri(d);setTimeout(()=>$("#pw1").focus(),60);
+  });
+}
+
+/* --- indicatore di stato --- */
+function impostaStato(s){STATO=s;aggiornaStato()}
+function aggiornaStato(){
+  if(!collegato())STATO="locale";
+  else if(!CHIAVE)STATO="password";
+  else if(STATO==="locale"||STATO==="password")STATO=SY.sporco?"attesa":"ok";
+  else if(STATO==="ok"&&SY.sporco)STATO="attesa";
+  const ora=SY.ultima?new Date(SY.ultima).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"}):"";
+  const T={locale:["📱 Solo locale",""],login:["🔑 Accedi","warn"],password:["🔒 Password","warn"],sync:["⟳ Sincronizzo…",""],ok:["✓ "+ora,"ok"],attesa:["● Da inviare","warn"],offline:["Offline","warn"],errore:["⚠ Errore","bad"]}[STATO];
+  const b=$("#stato");b.textContent=T[0];b.className=T[1];
+  b.title={locale:"Dati solo su questo dispositivo",login:"Accedi di nuovo a OneDrive",password:"Inserisci la password della sincronizzazione",sync:"Sincronizzazione in corso",ok:"Sincronizzato alle "+ora,attesa:"Modifiche da inviare a OneDrive",offline:"Senza connessione: sincronizzo appena torna la rete",errore:ERRORE}[STATO];
+  const box=$("#syncBox");if(box)box.innerHTML=syncHtml();
+}
+function syncHtml(){
+  if(!window.isSecureContext||location.protocol==="file:")return`<p style="margin:0">La sincronizzazione funziona solo aprendo l'app dal suo indirizzo internet (https), non con doppio clic.</p>`;
+  if(!clientId())return`<p style="margin-top:0">Non ancora configurata: per ora i dati restano solo su questo dispositivo.</p>
+    <p class="note">Segui la guida (GUIDA-INSTALLAZIONE) per registrare l'app su Microsoft, poi incolla qui l'<b>ID applicazione (client)</b>.</p>
+    <div class="ctl"><input type="text" id="cidInput" placeholder="es. 1a2b3c4d-…" style="flex:1;min-width:200px" autocomplete="off" aria-label="ID applicazione"><button type="button" class="pri" data-azione="salvaCid">Salva</button></div>`;
+  const acc=MS&&MS.getActiveAccount();
+  if(!acc)return`<p style="margin-top:0">${STATO==="login"?"L'accesso è scaduto: accedi di nuovo.":"Collega il tuo account Microsoft per sincronizzare i dati tra telefono e PC."}</p>
+    <div class="ctl"><button type="button" class="pri" data-azione="accedi">Accedi a OneDrive</button><button type="button" data-azione="cambiaCid">Cambia ID applicazione</button></div>`;
+  const nome=esc(acc.username||acc.name||"account Microsoft");
+  if(!CHIAVE)return`<p style="margin-top:0">Collegato come <b>${nome}</b>. Manca la password della sincronizzazione su questo dispositivo.</p>
+    <div class="ctl"><button type="button" class="pri" data-azione="password">Inserisci la password</button><button type="button" data-azione="dimenticata">Ho dimenticato la password</button><button type="button" data-azione="scollega">Scollega</button></div>`;
+  const quando=SY.ultima?new Date(SY.ultima).toLocaleString("it-IT",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):"mai";
+  const msg={ok:"✓ Tutto sincronizzato.",attesa:"● Ci sono modifiche da inviare.",sync:"⟳ Sincronizzazione in corso…",offline:"Senza connessione: le modifiche partiranno appena torna la rete.",errore:"⚠ "+esc(ERRORE)}[STATO]||"";
+  return`<p style="margin-top:0">Collegato come <b>${nome}</b>. I dati vengono cifrati qui prima dell'invio.</p>
+    <p class="note">${msg} Ultima sincronizzazione: ${quando}.</p>
+    <div class="ctl"><button type="button" class="pri" data-azione="sincronizza">Sincronizza ora</button><button type="button" data-azione="cambiaPw">Cambia password</button><button type="button" data-azione="scollega">Scollega</button></div>`;
+}
+// ridisegna dopo dati arrivati da un altro dispositivo, senza disturbare se c'è una finestra aperta
+function rinfresca(){if(!PILA.length&&!(document.activeElement&&document.activeElement.matches("#app input")))render()}
+
+/* =====================================================================
+   EVENTI
+   ===================================================================== */
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("[data-tab],[data-sub],[data-mod],[data-cat],[data-azione],[data-del-sal],[data-tema]");
+  if(!b||b.closest("dialog")&&!b.dataset.azione)return;
+  const ds=b.dataset;
+  if(ds.tab)return vaiA(ds.tab);
+  if(ds.sub){S.sub=ds.sub;return render()}
+  if(ds.mod)return apriMov(ds.mod);
+  if(ds.cat)return apriCat(ds.cat);
+  if(ds.tema){tema=ds.tema;localStorage.setItem("app-tema",tema);applicaTema();return render()}
+  if(ds.delSal){
+    const x=D.sal[ds.delSal];if(!x)return;
+    if(await chiedi("Eliminare lo stipendio?",`${eur(x.v)} dal ${mlab(new Date(x.t).getUTCFullYear()*12+new Date(x.t).getUTCMonth())}`,[["si","Elimina","pri"],["no","Annulla"]])!=="si")return;
+    D.sal[x.id]={...x,del:true,mod:Date.now()};return modificato();
+  }
+  switch(ds.azione){
+    case"nuovo":return apriMov(null);
+    case"altri":S.f.n+=60;$("#mo").innerHTML=movOut();return;
+    case"nuovaCat":return apriCat(null);
+    case"nuovaCatDaModulo":return apriCat(null,MF&&MF.tipo);
+    case"proposte":{const now=Date.now(),h=hist();let n=0;for(const c of expCats()){const p=Math.round((h.a[c]||0)/5)*5;if(p&&D.cat[c]&&!D.cat[c].del){D.cat[c]={...D.cat[c],b:p,mod:now};n++}}
+      if(!n)return toast("Servono almeno un mese completo di spese per calcolare le medie");modificato();return toast(`Budget impostati sulla media per ${n} categorie`)}
+    case"aggSal":{const m=/^(\d{4})-(\d{2})$/.exec($("#salMese").value),v=leggiImporto($("#salImp").value);
+      if(!m||!(v>0))return toast("Scegli il mese e scrivi l'importo netto (es. 1.850)");
+      const t=Date.UTC(+m[1],m[2]-1,1),now=Date.now();for(const x of Object.values(D.sal))if(!x.del&&x.t===t)D.sal[x.id]={...x,del:true,mod:now};
+      const id=nuovoId();D.sal[id]={id,t,v,mod:now,del:false};modificato();return toast("Stipendio salvato")}
+    case"esporta":return esportaExcel();
+    case"cancellaTutto":{
+      if(await chiedi("Cancellare tutti i dati?","Verranno eliminati movimenti, categorie, budget e stipendi."+(collegato()&&CHIAVE?"\n\nLa cancellazione arriverà anche agli altri dispositivi sincronizzati.":"")+"\n\nConsiglio: prima usa “Esporta Excel” per tenerne una copia.",[["si","Cancella tutto","pri"],["no","Annulla"]])!=="si")return;
+      const now=Date.now();for(const c of COLL)for(const id in D[c])if(!D[c][id].del)D[c][id]={...D[c][id],del:true,mod:now};
+      modificato();return toast("Dati cancellati")}
+    case"salvaCid":{const v=($("#cidInput").value||"").trim();if(!/^[0-9a-f-]{36}$/i.test(v))return toast("L'ID applicazione ha la forma 1a2b3c4d-5e6f-…, 36 caratteri");
+      localStorage.setItem("app-client-id",v);MS=null;try{await avviaMsal()}catch(err){toast("ID non valido o errore di Microsoft")}aggiornaStato();return}
+    case"cambiaCid":localStorage.removeItem("app-client-id");MS=null;aggiornaStato();return;
+    case"accedi":try{await accedi()}catch(err){toast("Accesso non riuscito: "+(err.message||err))}return;
+    case"password":return impostaPassword();
+    case"dimenticata":return cambiaPassword(true);
+    case"cambiaPw":return cambiaPassword(false);
+    case"sincronizza":return sincronizza();
+    case"scollega":return scollega();
+  }
+});
+$("#stato").addEventListener("click",()=>{if(STATO==="password")return impostaPassword();if(STATO==="login")return accedi().catch(()=>{});vaiA("altro","imp")});
+$("#mese").addEventListener("change",e=>{S.month=e.target.value==="L12"?"L12":+e.target.value;render()});
+$("#fileImp").addEventListener("change",e=>importaExcel(e.target.files[0]));
+$("#app").addEventListener("input",e=>{
+  const f=e.target.dataset.f;
+  if(f!==undefined){S.f[f]=e.target.value;S.f.n=60;$("#mo").innerHTML=movOut();return}
+  const w=e.target.dataset.w;
+  if(w!==undefined){const v=+e.target.value;S.w[w]=v;const h=hist();e.target.nextElementSibling.textContent=w==="__sal"?`${v>0?"+":""}${v}%`:`${v>0?"+":""}${v}% · ${eur(h.a[w]*(1+v/100))}`;$("#wr").innerHTML=wres()}
+});
+// budget: salva quando esci dal campo, senza ridisegnare tutta la pagina
+$("#app").addEventListener("change",e=>{
+  const c=e.target.dataset.bud;if(c===undefined)return;
+  const t=e.target.value.trim(),v=t?leggiImporto(t):0;
+  if(!(v>=0)){toast("Budget non valido (es. 150)");e.target.value=bud(c)?numIt(bud(c)):"";return}
+  const now=Date.now();
+  D.cat[c]=D.cat[c]&&!D.cat[c].del?{...D.cat[c],b:Math.round(v*100)/100,mod:now}:{id:c,g:"Discrezionale",e:"",b:v,ord:999,mod:now,del:false};
+  modificato({render:false});$("#budtot").innerHTML=budTot();
+});
+
+/* ---------------- tema chiaro / scuro (come nelle dashboard) ---------------- */
+const TEMI=["auto","light","dark"],NOMI_TEMA={auto:"Automatico",light:"Chiaro",dark:"Scuro"};
+let tema=localStorage.getItem("app-tema")||"auto";if(!TEMI.includes(tema))tema="auto";
+function applicaTema(){
+  if(tema==="auto")document.documentElement.removeAttribute("data-theme");else document.documentElement.setAttribute("data-theme",tema);
+  $("#coloreBarra").content=getComputedStyle(document.documentElement).getPropertyValue("--superficie").trim()||"#ffffff";
+}
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",applicaTema);
+applicaTema();
+
+/* ---------------- avvio ---------------- */
+(async function avvio(){
+  if(location.protocol==="file:")$("#app").insertAdjacentHTML("beforebegin",'<div class="wrap" style="padding-bottom:0"><div class="avviso">Stai aprendo l’app con doppio clic: funziona, ma per installarla sul telefono e sincronizzarla va aperta dal suo indirizzo internet (vedi GUIDA-INSTALLAZIONE).</div></div>');
+  try{
+    await DB.apri();
+    const d=await DB.leggi("dati");if(d&&d.mov)D=d;
+    Object.assign(SY,(await DB.leggi("sync"))||{});
+    CHIAVE=(await DB.leggi("chiave"))||null;
+  }catch(e){toast("La memoria del browser non è disponibile: i dati non verranno salvati",null,8000)}
+  if(!Object.keys(D.cat).length){categorieIniziali();DB.scrivi("dati",D).catch(()=>{})}
+  ricostruisci();render();aggiornaStato();
+  try{await avviaMsal()}catch(e){console.warn("Accesso Microsoft non disponibile:",e)}
+  aggiornaStato();if($("#syncBox"))render();
+  sincronizza();
+  addEventListener("online",()=>sincronizza());
+  addEventListener("offline",()=>impostaStato("offline"));
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){ricostruisci();if(Date.now()-ultimoTentativo>30000)sincronizza()}});
+})();
+
+/* ---------------- service worker: uso offline e aggiornamenti ---------------- */
+if("serviceWorker" in navigator&&window.isSecureContext&&location.protocol!=="file:"){
+  let aggiornando=false;
+  navigator.serviceWorker.register("sw.js").then(reg=>{
+    const avvisa=()=>{if(reg.waiting&&navigator.serviceWorker.controller)toast("È disponibile una nuova versione",{testo:"Aggiorna",fn:()=>{aggiornando=true;reg.waiting.postMessage("aggiorna")}},0)};
+    avvisa();
+    reg.addEventListener("updatefound",()=>{const w=reg.installing;if(w)w.addEventListener("statechange",()=>{if(w.state==="installed")avvisa()})});
+  }).catch(e=>console.warn("Service worker non registrato:",e));
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(aggiornando)location.reload()});
+}
+</script>
+</body>
+</html>
