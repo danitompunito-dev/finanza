@@ -356,7 +356,7 @@ dialog::backdrop{background:var(--velo)}
    vengono cifrati qui con la tua password e salvati come un unico file
    nella cartella privata dell'app sul tuo OneDrive.
    ===================================================================== */
-const VERSIONE = "1.3.3";            // tienila uguale a VERSIONE in sw.js
+const VERSIONE = "1.3.4";            // tienila uguale a VERSIONE in sw.js
 const CLIENT_ID_PREDEFINITO = "fef016c6-731e-4774-93e7-0da99f6c922f"; // "ID applicazione" Microsoft (non segreto); si può cambiare dalle Impostazioni
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -583,7 +583,7 @@ function budTot(){
 function budTab(){
   const k=S.month,s=sums(k),h=hist(),cs=expCats().sort((a,b)=>(S.border.indexOf(a)+1||999)-(S.border.indexOf(b)+1||999));
   const righe=cs.map(c=>{const b=bud(c)*W(k),v=s.o[c]||0,p=b?v/b:0,prop=Math.round((h.a[c]||0)/5)*5;
-    return`<div class="bvoce">${tile(c)}<div style="min-width:0"><div class="t">${esc(c)}</div><div class="s"><span class="${b?status(p):""}">${eur(v)} spesi${b?" su "+eur(b):""}</span> · media ${eur(h.a[c]||0)}</div></div>
+    return`<div class="bvoce">${tile(c)}<div style="min-width:0"><div class="t">${esc(c)}</div><div class="s"><span class="${b?status(p):""}">${eur(v)} spesi${b?" su "+eur(b):""}</span></div><div class="s">media ${eur(h.a[c]||0)}</div></div>
     <input type="text" inputmode="decimal" data-bud="${esc(c)}" data-p="${prop}" value="${bud(c)?numIt(bud(c)):""}" placeholder="${prop?numIt(prop):"–"}" aria-label="Budget mensile ${esc(c)}">
     <div class="bar"><i style="width:${b?Math.min(p,1)*100:0}%;background:${coloreStato(p)}"></i></div></div>`}).join("");
   const stip=S.sal.slice().reverse().map(x=>`<div class="voce" style="cursor:default"><span class="tile" style="--c:var(--positivo)" aria-hidden="true">💼</span><span><span class="t">${eur(x.v)} al mese</span><span class="s">dal ${mlab(new Date(x.t).getUTCFullYear()*12+new Date(x.t).getUTCMonth())}</span></span><button type="button" data-del-sal="${esc(x.id)}" aria-label="Elimina stipendio">🗑️</button></div>`).join("");
