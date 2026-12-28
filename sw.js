@@ -1,7 +1,7 @@
 /* Service worker dell'app Finanza: tiene una copia dell'app nel telefono
    così si apre anche senza internet. Non tocca mai i dati né le chiamate a Microsoft.
    IMPORTANTE: quando cambi un file dell'app, aumenta VERSIONE (e la stessa costante in index.html). */
-const VERSIONE = "1.4.0";
+const VERSIONE = "1.5.1";
 const CACHE = "finanza-" + VERSIONE;
 const FILE_APP = [
   "./",
@@ -9,9 +9,9 @@ const FILE_APP = [
   "manifest.webmanifest",
   "lib/xlsx.full.min.js",
   "lib/msal-browser.min.js",
-  "icone/torta-192.png",
-  "icone/torta-512.png",
-  "icone/torta-maskable-512.png"
+  "icone/righe-192.png",
+  "icone/righe-512.png",
+  "icone/righe-maskable-512.png"
 ];
 
 // cache: "reload" = scarica sempre la copia appena pubblicata, mai quella che il browser tiene in memoria
@@ -47,7 +47,7 @@ self.addEventListener("fetch", e => {
     return;
   }
 
-  // caratteri Inter da Google Fonts: copia locale per l'uso offline
+  // caratteri da Google Fonts: copia locale per l'uso offline
   if (u.hostname === "fonts.googleapis.com" || u.hostname === "fonts.gstatic.com") {
     e.respondWith(
       caches.open("caratteri-finanza").then(c =>

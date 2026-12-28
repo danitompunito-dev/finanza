@@ -45,14 +45,14 @@ Aprendolo nel browser del PC vedi già l'app funzionante (solo in locale, senza 
    (Questo permesso fa vedere all'app **solo la sua cartella** su OneDrive, non il resto dei tuoi file.)
 4. Torna su **Panoramica** e copia l'**ID applicazione (client)**: è una sigla tipo `1a2b3c4d-5e6f-…`.
    Non è un segreto.
-5. Apri l'app (indirizzo del passo 1) → **Altro → Impostazioni → Sincronizzazione**, incolla l'ID e premi **Salva**.
+5. Apri l'app (indirizzo del passo 1) → **Impostazioni** (pulsante in alto a destra) **→ OneDrive**, incolla l'ID e premi **Salva**.
 
 ---
 
 ## 3. Primo utilizzo: dati dal PC al telefono
 
 **Sul PC** (consigliato, perché l'Excel è lì):
-1. Apri l'app nel browser → **Altro → Impostazioni → Importa Excel** → scegli `SpesePersonali.xlsx`.
+1. Apri l'app nel browser → **Impostazioni** (in alto a destra) **→ Importa spese** → scegli `SpesePersonali.xlsx`.
 2. Nella stessa pagina premi **Accedi a OneDrive**, entra con il tuo account e accetta.
 3. Scegli una **password della sincronizzazione** (almeno 8 caratteri) e conservala bene, per esempio in un
    gestore di password. **Se la dimentichi, la copia su OneDrive non si può recuperare** (i dati sui
@@ -61,18 +61,18 @@ Aprendolo nel browser del PC vedi già l'app funzionante (solo in locale, senza 
 **Sul telefono Android:**
 1. Apri **Chrome** e vai all'indirizzo del passo 1.
 2. Menu **⋮ → Installa app** (oppure "Aggiungi a schermata Home"). Compare l'icona **Finanza**.
-3. Apri l'app dall'icona → **Altro → Impostazioni** → incolla l'ID applicazione (solo la prima volta) →
+3. Apri l'app dall'icona → **Impostazioni** (in alto a destra) → incolla l'ID applicazione (solo la prima volta) →
    **Accedi a OneDrive** → inserisci la **stessa password**. I dati arrivano dal PC.
 
 Da qui in poi: aggiungi una spesa dal **＋**, e in pochi secondi si sincronizza. In alto a destra vedi lo stato:
-✓ sincronizzato, ● modifiche da inviare, 🔒 serve la password, Offline.
+nuvola con la spunta = sincronizzato; altrimenti accanto all'icona leggi "Da inviare", "Password", "Accedi" o "Offline".
 
 ---
 
 ## Cose utili da sapere
 
 - **Senza internet** l'app funziona lo stesso: le modifiche partono quando torna la rete.
-- **Copia di sicurezza:** ogni tanto usa **Impostazioni → Esporta Excel**. Il file ha la stessa struttura di
+- **Copia di sicurezza:** ogni tanto usa **Impostazioni → Esporta spese** (ed **Esporta investimenti**). Il file ha la stessa struttura di
   `SpesePersonali.xlsx` e si apre anche con la Dashboard finanziaria.
 - Su OneDrive l'app crea la cartella **App → Finanza personale** con il file `finanza.dat` (cifrato, illeggibile).
   Non cancellarlo.
