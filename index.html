@@ -395,7 +395,7 @@ dialog::backdrop{background:var(--velo)}
    vengono cifrati qui con la tua password e salvati come un unico file
    nella cartella privata dell'app sul tuo OneDrive.
    ===================================================================== */
-const VERSIONE = "1.5.1";           // tienila uguale a VERSIONE in sw.js
+const VERSIONE = "1.5.2";          // tienila uguale a VERSIONE in sw.js
 const CLIENT_ID_PREDEFINITO = "fef016c6-731e-4774-93e7-0da99f6c922f"; // "ID applicazione" Microsoft (non segreto); si può cambiare dalle Impostazioni
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -1573,19 +1573,46 @@ function unisci(R){
 }
 
 /* --- account Microsoft --- */
-async function avviaMsal(){
+let AVVIO_MS=null;       // preparazione di MSAL (compreso il completamento dell'accesso al ritorno da Microsoft)
+let ACCESSO=false;       // true mentre si sta aprendo la pagina di Microsoft
+function avviaMsal(){return AVVIO_MS=preparaMsal()}
+async function preparaMsal(){
   if(!clientId()||typeof msal==="undefined"||!window.isSecureContext)return;
   MS=new msal.PublicClientApplication({auth:{clientId:clientId(),authority:"https://login.microsoftonline.com/consumers",redirectUri:urlBase(),navigateToLoginRequestUrl:false},cache:{cacheLocation:"localStorage"}});
   await MS.initialize();
-  const r=await MS.handleRedirectPromise();
+  let r=null;
+  // se l'accesso è fallito al ritorno da Microsoft lo dice, invece di lasciare l'app scollegata senza spiegazioni
+  try{r=await MS.handleRedirectPromise()}catch(e){console.warn("Ritorno da Microsoft:",e);toast(erroreAccesso(e),null,8000)}
   if(r&&r.account){MS.setActiveAccount(r.account);toast("Accesso a OneDrive riuscito");if(!CHIAVE)setTimeout(impostaPassword,300)}
   if(!MS.getActiveAccount()&&MS.getAllAccounts().length)MS.setActiveAccount(MS.getAllAccounts()[0]);
 }
-async function accedi(){
-  if(!MS)await avviaMsal();
-  if(!MS){toast("Inserisci prima l'ID applicazione");return}
-  await MS.loginRedirect({scopes:SCOPES,prompt:"select_account"});
+// messaggio in italiano; il codice tra parentesi serve a capire il problema se si ripete
+function erroreAccesso(e){
+  const c=(e&&e.errorCode)||"",s=c+" "+((e&&e.errorMessage)||"");
+  if(/access_denied|user_cancel/.test(s))return"Accesso annullato";
+  if(/no_network|request_failed|network_error|endpoints_resolution|openid_config/.test(s))return"Non riesco a contattare Microsoft: controlla la connessione e riprova";
+  if(/timed_out|failed_to_redirect/.test(s))return"La pagina di Microsoft non si è aperta. Chiudi l'app, riaprila e riprova";
+  return"Accesso non riuscito"+(c?` (${c})`:": "+((e&&e.message)||e));
 }
+// MSAL segna nella finestra "accesso in corso": se quel segno resta da un tentativo interrotto, blocca tutti i successivi
+function togliAccessoSospeso(){for(const m of [sessionStorage,localStorage])m.removeItem("msal.interaction.status")}
+async function accedi(){
+  if(ACCESSO){toast("Sto già aprendo la pagina di Microsoft: attendi qualche secondo");return}
+  ACCESSO=true;
+  try{
+    // se MSAL sta ancora completando un accesso lo aspetto (al massimo 15 secondi), poi può non servire più accedere
+    const prima=collegato();
+    await Promise.race([MS&&AVVIO_MS||avviaMsal(),new Promise(ok=>setTimeout(ok,15000))]);
+    if(!MS){toast("Inserisci prima l'ID applicazione");return}
+    if(!prima&&collegato()){aggiornaStato();return}
+    const vai=()=>MS.loginRedirect({scopes:SCOPES,prompt:"select_account"});
+    try{await vai()}
+    catch(e){if(e.errorCode!=="interaction_in_progress")throw e;togliAccessoSospeso();await vai()}
+  }catch(e){console.warn("Accesso:",e);toast(erroreAccesso(e),null,8000)}
+  finally{ACCESSO=false}
+}
+// tornando indietro dalla pagina di Microsoft il browser può ripresentare l'app "congelata" a metà accesso: riparte da capo
+addEventListener("pageshow",e=>{if(e.persisted&&ACCESSO)location.reload()});
 async function token(){
   const acc=MS&&MS.getActiveAccount();if(!acc)throw new ErrSync("login");
   try{return(await MS.acquireTokenSilent({scopes:SCOPES,account:acc})).accessToken}
@@ -1818,7 +1845,7 @@ document.addEventListener("click",async e=>{
     case"salvaCid":{const v=($("#cidInput").value||"").trim();if(!/^[0-9a-f-]{36}$/i.test(v))return toast("L'ID applicazione ha la forma 1a2b3c4d-5e6f-…, 36 caratteri");
       localStorage.setItem("app-client-id",v);S.mostraCid=false;MS=null;try{await avviaMsal()}catch(err){toast("ID non valido o errore di Microsoft")}aggiornaStato();return}
     case"cambiaCid":S.mostraCid=true;aggiornaStato();return;
-    case"accedi":try{await accedi()}catch(err){toast("Accesso non riuscito: "+(err.message||err))}return;
+    case"accedi":return accedi();
     case"password":return impostaPassword();
     case"dimenticata":return cambiaPassword(true);
     case"cambiaPw":return cambiaPassword(false);
@@ -1830,7 +1857,7 @@ document.addEventListener("click",async e=>{
 // toccando lo stato: chiede la password o l'accesso se servono, altrimenti sincronizza subito (non apre le Impostazioni)
 $("#stato").addEventListener("click",()=>{
   if(STATO==="password")return impostaPassword();
-  if(STATO==="login")return accedi().catch(()=>{});
+  if(STATO==="login")return accedi();
   if(STATO==="locale")return toast("Sincronizzazione non attiva: puoi attivarla dalle Impostazioni (ingranaggio in alto)");
   if(!navigator.onLine)return toast("Sei offline: sincronizzo appena torna la rete");
   toast("Sincronizzazione in corso…",null,1500);sincronizza();
